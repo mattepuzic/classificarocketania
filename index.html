@@ -145,11 +145,6 @@
               Importa Dati (JSON)
               <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDataJSON(event)" />
             </label>
-            <div class="my-1 border-t border-slate-800"></div>
-            <button onclick="confirmResetDemoData()" class="w-full px-4 py-2.5 text-left text-sm text-rose-400 hover:bg-rose-500/10 flex items-center gap-2.5 transition-colors cursor-pointer">
-              <i class="ph ph-arrow-counter-clockwise text-lg"></i>
-              Ripristina Dati Esempio
-            </button>
           </div>
         </div>
       </div>
@@ -1394,19 +1389,6 @@
       event.target.value = '';
     }
 
-    function confirmResetDemoData() {
-      openConfirmModal(
-        'Ripristinare i dati di esempio?',
-        'Tutti i giocatori e le partite attuali verranno sostituiti dai 5 amici iniziali di esempio.',
-        () => {
-          appState = getDefaultData();
-          saveData();
-          renderAll();
-          showToast('Dati di esempio ripristinati!', 'info');
-        }
-      );
-    }
-
     // Toast notification system
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -1458,7 +1440,6 @@
     window.toggleSettingsMenu = toggleSettingsMenu;
     window.exportDataJSON = exportDataJSON;
     window.importDataJSON = importDataJSON;
-    window.confirmResetDemoData = confirmResetDemoData;
     window.closeConfirmModal = closeConfirmModal;
   </script>
 </body>

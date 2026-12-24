@@ -1022,7 +1022,34 @@
 
       const approved = getApprovedMatches();
       if (approved.length === 0) {
-        container.innerHTML = '';
+        container.innerHTML = `
+          <div class="rounded-2xl bg-rl-card/85 border border-rl-orange/30 p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <i class="ph-fill ph-fire text-lg text-rl-orange"></i>
+                <h3 class="font-display text-lg font-bold tracking-wide uppercase text-white leading-none">Partita Più Assurda</h3>
+              </div>
+              <p class="text-xs text-slate-400">Record gol totali &bull; Nessuna partita approvata ancora</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display text-3xl font-extrabold text-rl-orange leading-none">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mt-1">Gol Totali</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-rl-card/85 border border-rose-500/30 p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <i class="ph-fill ph-skull text-lg text-rose-400"></i>
+                <h3 class="font-display text-lg font-bold tracking-wide uppercase text-white leading-none">Partita Più Umiliante</h3>
+              </div>
+              <p class="text-xs text-slate-400">Maggior differenza reti &bull; Nessuna partita approvata ancora</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display text-3xl font-extrabold text-rose-400 leading-none">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mt-1">Scarto Gol</div>
+            </div>
+          </div>
+        `;
         return;
       }
 
@@ -1080,7 +1107,7 @@
       container.innerHTML =
         buildHighlightCard(
           mostGoalsMatch,
-          'Partita Più Spettacolare',
+          'Partita Più Assurda',
           'Record gol totali',
           maxTotalGoals,
           'Gol Totali',
@@ -1090,12 +1117,12 @@
         ) +
         buildHighlightCard(
           biggestBlowoutMatch,
-          'Vittoria Più Netta',
-          'Cappotto storico',
+          'Partita Più Umiliante',
+          'Maggior differenza reti',
           `+${maxDiff}`,
           'Scarto Gol',
           'text-rose-400',
-          'ph-fill ph-lightning',
+          'ph-fill ph-skull',
           'border-rose-500/30'
         );
     }

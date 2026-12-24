@@ -206,28 +206,26 @@
             Classifica Generale
           </h2>
           <span class="text-xs text-slate-400">
-            Criteri: <strong class="text-slate-200">Punti</strong> (3V/0S &bull; OT 2V/1S) &rarr; <strong class="text-slate-200">DR</strong> &rarr; <strong class="text-slate-200">GF</strong>
+            Criteri: <strong class="text-slate-200">Punti</strong> (3V/0S &bull; OT 2V/1S) &rarr; <strong class="text-rl-orange">GI</strong> &rarr; <strong class="text-slate-200">DR</strong> &rarr; <strong class="text-slate-200">GF</strong>
           </span>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[860px]">
+          <table class="w-full text-left border-collapse min-w-[780px]">
             <thead>
-              <tr class="bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                <th class="py-3.5 px-4 text-center w-16">Pos</th>
-                <th class="py-3.5 px-4">Giocatore</th>
+              <tr class="bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                <th class="py-3.5 px-3 text-center w-14">#</th>
+                <th class="py-3.5 px-4 border-r border-slate-800/80">Giocatore</th>
+                <th class="py-3.5 px-4 text-center text-rl-blue font-bold bg-rl-blue/5 border-r border-slate-800/80 w-24">PT</th>
                 <th class="py-3.5 px-3 text-center" title="Partite Giocate">PG</th>
-                <th class="py-3.5 px-3 text-center text-emerald-400" title="Vittorie Totali">V</th>
-                <th class="py-3.5 px-3 text-center text-rose-400" title="Sconfitte Totali">S</th>
-                <th class="py-3.5 px-3 text-center text-amber-300" title="Vittorie e Sconfitte in Overtime">OT (V/S)</th>
-                <th class="py-3.5 px-4 w-44" title="Percentuale Vittorie">Win Rate</th>
-                <th class="py-3.5 px-3 text-center" title="Gol Fatti">GF</th>
-                <th class="py-3.5 px-3 text-center" title="Gol Subiti">GS</th>
-                <th class="py-3.5 px-3 text-center" title="Differenza Reti">DR</th>
-                <th class="py-3.5 px-4 text-center text-rl-blue font-bold">PT</th>
+                <th class="py-3.5 px-3 text-center" title="Vittorie e Sconfitte (e Overtime)">V &ndash; S</th>
+                <th class="py-3.5 px-4 border-r border-slate-800/80 w-36" title="Percentuale Vittorie">Win Rate</th>
+                <th class="py-3.5 px-3 text-center text-rl-orange" title="Gol Individuali">GI</th>
+                <th class="py-3.5 px-3 text-center" title="Gol Fatti : Gol Subiti (Squadra)">GF : GS</th>
+                <th class="py-3.5 px-4 text-center" title="Differenza Reti">DR</th>
               </tr>
             </thead>
-            <tbody id="leaderboard-tbody" class="divide-y divide-slate-800/70 text-sm">
+            <tbody id="leaderboard-tbody" class="divide-y divide-slate-800/60 text-sm">
               <!-- Populated dynamically -->
             </tbody>
           </table>
@@ -235,15 +233,46 @@
 
         <!-- Legend footer -->
         <div class="px-5 py-3 bg-slate-900/50 border-t border-slate-800/80 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-slate-400">
+          <span><strong class="text-rl-blue">PT:</strong> Punti</span>
           <span><strong class="text-slate-300">PG:</strong> Partite Giocate</span>
-          <span><strong class="text-slate-300">V:</strong> Vittorie</span>
-          <span><strong class="text-slate-300">S:</strong> Sconfitte</span>
-          <span><strong class="text-slate-300">OT (V/S):</strong> Vittorie / Sconfitte in Overtime</span>
-          <span><strong class="text-slate-300">GF:</strong> Gol Fatti</span>
-          <span><strong class="text-slate-300">GS:</strong> Gol Subiti</span>
+          <span><strong class="text-slate-300">V &ndash; S:</strong> Vittorie / Sconfitte (badge <span class="text-amber-300">OT</span> sotto se presenti)</span>
+          <span><strong class="text-rl-orange">GI:</strong> Gol Individuali</span>
+          <span><strong class="text-slate-300">GF : GS:</strong> Gol Squadra Fatti : Subiti</span>
           <span><strong class="text-slate-300">DR:</strong> Differenza Reti</span>
-          <span><strong class="text-slate-300">PT:</strong> Punti</span>
         </div>
+      </div>
+
+      <!-- Mini-Classifica Punti Medi per Partita (sotto la Classifica Generale) -->
+      <div class="rounded-2xl bg-rl-card/85 border border-slate-800 p-4 sm:p-5 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <h3 class="font-display text-lg font-bold tracking-wide uppercase text-white flex items-center gap-2">
+            <i class="ph-fill ph-lightning text-rl-orange"></i>
+            Top Media Punti / Partita
+          </h3>
+          <span class="text-[11px] text-slate-400">Calcolo: <strong class="text-slate-200">PT &divide; PG</strong></span>
+        </div>
+        <div id="avg-points-podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Mini-Classifica Media Gol Individuali per Partita -->
+      <div class="rounded-2xl bg-rl-card/85 border border-slate-800 p-4 sm:p-5 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <h3 class="font-display text-lg font-bold tracking-wide uppercase text-white flex items-center gap-2">
+            <i class="ph-fill ph-soccer-ball text-emerald-400"></i>
+            Top Media Gol Individuali / Partita
+          </h3>
+          <span class="text-[11px] text-slate-400">Calcolo: <strong class="text-slate-200">GI &divide; PG</strong></span>
+        </div>
+        <div id="avg-goals-podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Highlight Partite: Più Spettacolare & Vittoria Più Netta -->
+      <div id="match-highlights-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically -->
       </div>
     </main>
 
@@ -768,6 +797,7 @@
           s: 0,
           vot: 0,
           sot: 0,
+          gi: 0,
           gf: 0,
           gs: 0,
           dr: 0,
@@ -793,8 +823,10 @@
             ? Math.max(0, Number(m.playerGoals[pid]) || 0)
             : blueScore;
           st.pg += 1;
-          st.gf += playerGoals;
+          st.gi += playerGoals;
+          st.gf += blueScore;
           st.gs += orangeScore;
+          st.dr += (blueScore - orangeScore);
           if (blueWon) {
             st.v += 1;
             if (isOvertime) st.vot += 1;
@@ -813,8 +845,10 @@
             ? Math.max(0, Number(m.playerGoals[pid]) || 0)
             : orangeScore;
           st.pg += 1;
-          st.gf += playerGoals;
+          st.gi += playerGoals;
+          st.gf += orangeScore;
           st.gs += blueScore;
+          st.dr += (orangeScore - blueScore);
           if (orangeWon) {
             st.v += 1;
             if (isOvertime) st.vot += 1;
@@ -828,14 +862,13 @@
       });
 
       const list = Object.values(statsMap).map(st => {
-        st.dr = st.gf - st.gs;
         st.winRate = st.pg > 0 ? Math.round((st.v / st.pg) * 100) : 0;
         return st;
       });
-
-      // Ordinamento: Punti -> Differenza Reti -> Gol Fatti -> Nome
+      // Ordinamento: Punti -> Gol Individuali -> Differenza Reti -> Gol Fatti -> Nome
       list.sort((a, b) => {
         if (b.pt !== a.pt) return b.pt - a.pt;
+        if (b.gi !== a.gi) return b.gi - a.gi;
         if (b.dr !== a.dr) return b.dr - a.dr;
         if (b.gf !== a.gf) return b.gf - a.gf;
         return a.name.localeCompare(b.name, 'it');
@@ -849,6 +882,9 @@
       const standings = calculateStandings();
       renderKPI(standings);
       renderPodium(standings);
+      renderAvgPointsPodium(standings);
+      renderAvgGoalsPodium(standings);
+      renderMatchHighlights();
       renderLeaderboardTable(standings);
       renderHistory();
       renderPlayersManager(standings);
@@ -935,7 +971,7 @@
               <div class="min-w-0">
                 <span class="text-[10px] font-bold tracking-widest uppercase ${b.color}">${b.label}</span>
                 <h3 class="font-display text-2xl font-bold text-white truncate leading-tight">${escapeHTML(p.name)}</h3>
-                <p class="text-xs text-slate-400 mt-0.5">${p.v}V &bull; ${p.s}S${(p.vot > 0 || p.sot > 0) ? ` &bull; <span class="text-amber-300">OT ${p.vot}V/${p.sot}S</span>` : ''} &bull; DR ${p.dr > 0 ? '+' + p.dr : p.dr}</p>
+                <p class="text-xs text-slate-400 mt-0.5">${p.v}V &bull; ${p.s}S &bull; DR ${p.dr > 0 ? '+' + p.dr : p.dr}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -947,72 +983,276 @@
       }).join('');
     }
 
-    // Render Tabella Classifica
+    // Render Mini-Classifica Punti Medi per Partita (Top 3)
+    function renderAvgPointsPodium(standings) {
+      const container = document.getElementById('avg-points-podium-container');
+      if (!container) return;
+
+      const withAvg = standings
+        .map(p => ({
+          ...p,
+          avgPt: p.pg > 0 ? p.pt / p.pg : 0
+        }))
+        .sort((a, b) => {
+          if (b.avgPt !== a.avgPt) return b.avgPt - a.avgPt;
+          if (b.pg !== a.pg) return b.pg - a.pg;
+          return a.name.localeCompare(b.name, 'it');
+        })
+        .slice(0, 3);
+
+      if (withAvg.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 col-span-full text-center py-2">Nessun dato disponibile.</p>`;
+        return;
+      }
+
+      const badges = [
+        { label: '1° MEDIA', icon: 'ph-fill ph-crown', color: 'text-yellow-400', cls: 'podium-1' },
+        { label: '2° MEDIA', icon: 'ph-fill ph-medal', color: 'text-slate-300', cls: 'podium-2' },
+        { label: '3° MEDIA', icon: 'ph-fill ph-medal', color: 'text-amber-500', cls: 'podium-3' }
+      ];
+
+      container.innerHTML = withAvg.map((p, idx) => {
+        const b = badges[idx];
+        return `
+          <div onclick="openPlayerStatsModal('${p.id}')" class="${b.cls} border rounded-2xl p-4 cursor-pointer hover:scale-[1.015] transition-all shadow-lg flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="relative shrink-0">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-display text-lg font-extrabold text-white shadow-md border border-white/20" style="background-color: ${p.color}">
+                  ${getInitials(p.name)}
+                </div>
+                <span class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center ${b.color}">
+                  <i class="${b.icon} text-[10px]"></i>
+                </span>
+              </div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold tracking-widest uppercase ${b.color}">${b.label}</span>
+                <h4 class="font-display text-xl font-bold text-white truncate leading-tight">${escapeHTML(p.name)}</h4>
+                <p class="text-xs text-slate-400 mt-0.5">${p.pt} PT in ${p.pg} PG</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-none">${p.avgPt.toFixed(2)}</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mt-1">PT/Part.</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Mini-Classifica Media Gol Individuali per Partita (Top 3)
+    function renderAvgGoalsPodium(standings) {
+      const container = document.getElementById('avg-goals-podium-container');
+      if (!container) return;
+
+      const withAvg = standings
+        .map(p => ({
+          ...p,
+          avgGi: p.pg > 0 ? p.gi / p.pg : 0
+        }))
+        .sort((a, b) => {
+          if (b.avgGi !== a.avgGi) return b.avgGi - a.avgGi;
+          if (b.gi !== a.gi) return b.gi - a.gi;
+          return a.name.localeCompare(b.name, 'it');
+        })
+        .slice(0, 3);
+
+      if (withAvg.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 col-span-full text-center py-2">Nessun dato disponibile.</p>`;
+        return;
+      }
+
+      const badges = [
+        { label: '1° BOMBER', icon: 'ph-fill ph-crown', color: 'text-yellow-400', cls: 'podium-1' },
+        { label: '2° BOMBER', icon: 'ph-fill ph-medal', color: 'text-slate-300', cls: 'podium-2' },
+        { label: '3° BOMBER', icon: 'ph-fill ph-medal', color: 'text-amber-500', cls: 'podium-3' }
+      ];
+
+      container.innerHTML = withAvg.map((p, idx) => {
+        const b = badges[idx];
+        return `
+          <div onclick="openPlayerStatsModal('${p.id}')" class="${b.cls} border rounded-2xl p-4 cursor-pointer hover:scale-[1.015] transition-all shadow-lg flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="relative shrink-0">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-display text-lg font-extrabold text-white shadow-md border border-white/20" style="background-color: ${p.color}">
+                  ${getInitials(p.name)}
+                </div>
+                <span class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center ${b.color}">
+                  <i class="${b.icon} text-[10px]"></i>
+                </span>
+              </div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold tracking-widest uppercase ${b.color}">${b.label}</span>
+                <h4 class="font-display text-xl font-bold text-white truncate leading-tight">${escapeHTML(p.name)}</h4>
+                <p class="text-xs text-slate-400 mt-0.5">${p.gi} GI in ${p.pg} PG</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-none">${p.avgGi.toFixed(2)}</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mt-1">GI/Part.</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Riquadri Partita Più Spettacolare (più gol totali) & Vittoria Più Netta (maggior scarto)
+    function renderMatchHighlights() {
+      const container = document.getElementById('match-highlights-container');
+      if (!container) return;
+
+      if (!appState.matches || appState.matches.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const playerMap = {};
+      appState.players.forEach(p => { playerMap[p.id] = p; });
+      const getTeamNames = (ids) => (ids || []).map(id => playerMap[id]?.name).filter(Boolean).join(', ') || 'Squadra';
+
+      // Partita con più gol totali
+      let mostGoalsMatch = appState.matches[0];
+      let maxTotalGoals = (Number(mostGoalsMatch.blueScore) || 0) + (Number(mostGoalsMatch.orangeScore) || 0);
+
+      // Partita con la maggior differenza reti
+      let biggestBlowoutMatch = appState.matches[0];
+      let maxDiff = Math.abs((Number(biggestBlowoutMatch.blueScore) || 0) - (Number(biggestBlowoutMatch.orangeScore) || 0));
+
+      appState.matches.forEach(m => {
+        const b = Number(m.blueScore) || 0;
+        const o = Number(m.orangeScore) || 0;
+        const total = b + o;
+        const diff = Math.abs(b - o);
+
+        if (total > maxTotalGoals) {
+          maxTotalGoals = total;
+          mostGoalsMatch = m;
+        }
+        if (diff > maxDiff) {
+          maxDiff = diff;
+          biggestBlowoutMatch = m;
+        }
+      });
+
+      const buildHighlightCard = (match, title, subtitle, statValue, statLabel, accentColor, iconClass, borderClass) => {
+        const blueNames = escapeHTML(getTeamNames(match.blueTeam));
+        const orangeNames = escapeHTML(getTeamNames(match.orangeTeam));
+        return `
+          <div class="rounded-2xl bg-rl-card/85 border ${borderClass} p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4">
+            <div class="min-w-0 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <i class="${iconClass} text-lg ${accentColor}"></i>
+                <h3 class="font-display text-lg font-bold tracking-wide uppercase text-white leading-none">${title}</h3>
+              </div>
+              <p class="text-[11px] text-slate-400">${subtitle} &bull; ${formatDateIT(match.date)}${match.overtime ? ' &bull; <span class="text-amber-300 font-semibold">OT</span>' : ''}</p>
+              <div class="text-xs text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5">
+                <span class="text-rl-blue font-semibold truncate max-w-[140px]">${blueNames}</span>
+                <span class="font-display font-bold text-white text-sm">${Number(match.blueScore) || 0} - ${Number(match.orangeScore) || 0}</span>
+                <span class="text-rl-orange font-semibold truncate max-w-[140px]">${orangeNames}</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display text-3xl font-extrabold ${accentColor} leading-none">${statValue}</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mt-1">${statLabel}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      container.innerHTML =
+        buildHighlightCard(
+          mostGoalsMatch,
+          'Partita Più Spettacolare',
+          'Record gol totali',
+          maxTotalGoals,
+          'Gol Totali',
+          'text-rl-orange',
+          'ph-fill ph-fire',
+          'border-rl-orange/30'
+        ) +
+        buildHighlightCard(
+          biggestBlowoutMatch,
+          'Vittoria Più Netta',
+          'Cappotto storico',
+          `+${maxDiff}`,
+          'Scarto Gol',
+          'text-rose-400',
+          'ph-fill ph-lightning',
+          'border-rose-500/30'
+        );
+    }
+
+    // Render Tabella Classifica Generale
     function renderLeaderboardTable(standings) {
       const tbody = document.getElementById('leaderboard-tbody');
+      if (!tbody) return;
+
       if (standings.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="11" class="py-12 text-center text-slate-400">
-              <i class="ph ph-users text-4xl mb-2 block text-slate-600"></i>
-              Nessun giocatore presente. Clicca su <strong class="text-rl-blue">"Aggiungi Giocatore"</strong> per iniziare!
+            <td colspan="9" class="py-12 text-center text-slate-400 text-sm">
+              <i class="ph ph-trophy text-3xl text-slate-600 block mb-2"></i>
+              Nessun giocatore in classifica. Aggiungi un giocatore per iniziare!
             </td>
           </tr>
         `;
         return;
       }
 
-      tbody.innerHTML = standings.map((p, index) => {
-        const pos = index + 1;
-        let posBadge = `<span class="text-slate-400 font-display font-bold text-lg">${pos}</span>`;
-        if (pos === 1) posBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 font-display font-extrabold text-base">1°</span>`;
-        else if (pos === 2) posBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-400/20 text-slate-200 border border-slate-400/30 font-display font-extrabold text-base">2°</span>`;
-        else if (pos === 3) posBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-600/20 text-amber-400 border border-amber-600/40 font-display font-extrabold text-base">3°</span>`;
+      tbody.innerHTML = standings.map((p, idx) => {
+        const rank = idx + 1;
+        const rankBadge = rank === 1
+          ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-yellow-500/20 text-yellow-400 font-display font-bold border border-yellow-500/30">1</span>'
+          : rank === 2
+            ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-400/20 text-slate-300 font-display font-bold border border-slate-400/30">2</span>'
+            : rank === 3
+              ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-600/20 text-amber-400 font-display font-bold border border-amber-600/30">3</span>'
+              : `<span class="text-slate-400 font-display font-bold">${rank}</span>`;
 
-        const drClass = p.dr > 0 ? 'text-emerald-400' : p.dr < 0 ? 'text-rose-400' : 'text-slate-400';
+        const drClass = p.dr > 0
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : p.dr < 0
+            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+            : 'bg-slate-800 text-slate-300 border-slate-700';
         const drText = p.dr > 0 ? `+${p.dr}` : `${p.dr}`;
-
-        const barColor = p.winRate >= 60 ? 'bg-gradient-to-r from-emerald-500 to-emerald-400' :
-                         p.winRate >= 40 ? 'bg-gradient-to-r from-rl-blue to-sky-400' :
-                         'bg-gradient-to-r from-rl-orange to-rose-500';
+        const otBadge = (p.vot > 0 || p.sot > 0)
+          ? `<div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">OT ${p.vot}V-${p.sot}S</div>`
+          : '';
 
         return `
-          <tr onclick="openPlayerStatsModal('${p.id}')" class="hover:bg-slate-800/60 transition-colors cursor-pointer group">
-            <td class="py-3.5 px-4 text-center">${posBadge}</td>
-            <td class="py-3.5 px-4">
+          <tr onclick="openPlayerStatsModal('${p.id}')" class="hover:bg-slate-800/50 transition-colors cursor-pointer group">
+            <td class="py-3.5 px-3 text-center">${rankBadge}</td>
+            <td class="py-3.5 px-4 border-r border-slate-800/80">
               <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-bold text-sm text-white shrink-0 border border-white/15 shadow" style="background-color: ${p.color}">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-display text-sm font-extrabold text-white border border-white/15 shrink-0" style="background-color: ${p.color}">
                   ${getInitials(p.name)}
                 </div>
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="font-semibold text-white group-hover:text-rl-blue transition-colors truncate">${escapeHTML(p.name)}</span>
-                  <i class="ph-bold ph-chart-line-up text-xs text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity"></i>
-                </div>
+                <span class="font-semibold text-white group-hover:text-rl-blue transition-colors">${escapeHTML(p.name)}</span>
               </div>
             </td>
-            <td class="py-3.5 px-3 text-center font-medium text-slate-300">${p.pg}</td>
-            <td class="py-3.5 px-3 text-center font-semibold text-emerald-400">${p.v}</td>
-            <td class="py-3.5 px-3 text-center font-semibold text-rose-400">${p.s}</td>
-            <td class="py-3.5 px-3 text-center text-xs font-semibold">
-              ${(p.vot > 0 || p.sot > 0)
-                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300" title="Vittorie OT / Sconfitte OT"><span class="text-emerald-300">${p.vot}V</span>/<span class="text-rose-300">${p.sot}S</span></span>`
-                : `<span class="text-slate-600">0/0</span>`}
+            <td class="py-3.5 px-4 text-center bg-rl-blue/5 border-r border-slate-800/80">
+              <span class="font-display text-2xl font-extrabold text-rl-blue leading-none">${p.pt}</span>
             </td>
-            <td class="py-3.5 px-4">
-              <div class="flex items-center gap-2.5">
-                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-                  <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${p.winRate}%"></div>
+            <td class="py-3.5 px-3 text-center font-semibold text-slate-300">${p.pg}</td>
+            <td class="py-3.5 px-3 text-center">
+              <div class="font-semibold text-white">
+                <span class="text-emerald-400">${p.v}</span>
+                <span class="text-slate-600 mx-0.5">&ndash;</span>
+                <span class="text-rose-400">${p.s}</span>
+              </div>
+              ${otBadge}
+            </td>
+            <td class="py-3.5 px-4 border-r border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-rl-blue to-emerald-400 transition-all" style="width: ${p.winRate}%"></div>
                 </div>
-                <span class="text-xs font-semibold text-slate-200 w-9 text-right">${p.winRate}%</span>
+                <span class="text-xs font-semibold text-slate-300 w-9 text-right">${p.winRate}%</span>
               </div>
             </td>
-            <td class="py-3.5 px-3 text-center text-slate-300">${p.gf}</td>
-            <td class="py-3.5 px-3 text-center text-slate-400">${p.gs}</td>
-            <td class="py-3.5 px-3 text-center font-semibold ${drClass}">${drText}</td>
+            <td class="py-3.5 px-3 text-center font-display text-lg font-bold text-rl-orange">${p.gi}</td>
+            <td class="py-3.5 px-3 text-center text-slate-300 font-medium">${p.gf} <span class="text-slate-600">:</span> ${p.gs}</td>
             <td class="py-3.5 px-4 text-center">
-              <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-1 rounded-lg bg-rl-blue/15 text-rl-blue font-display text-lg font-extrabold border border-rl-blue/30">
-                ${p.pt}
-              </span>
+              <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2 py-0.5 rounded-lg text-xs font-bold border ${drClass}">${drText}</span>
             </td>
           </tr>
         `;
@@ -1022,69 +1262,67 @@
     // Render Storico Partite
     function renderHistory() {
       const container = document.getElementById('history-list');
-      const searchQuery = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+      if (!container) return;
 
-      // Update filter chips
       document.querySelectorAll('.filter-chip').forEach(btn => {
         const active = btn.dataset.filter === historyFilter;
-        btn.className = active
-          ? 'filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-rl-blue text-slate-950 shadow-neon-blue'
-          : 'filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700';
+        btn.className = `filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+          active ? 'bg-rl-orange text-slate-950 shadow-neon-orange' : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
+        }`;
       });
 
+      const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
       const playerMap = {};
       appState.players.forEach(p => { playerMap[p.id] = p; });
 
-      const sortedMatches = [...appState.matches].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-      const filtered = sortedMatches.filter(m => {
-        if (historyFilter !== 'ALL' && m.mode !== historyFilter) return false;
-        if (!searchQuery) return true;
-        const notesMatch = (m.notes || '').toLowerCase().includes(searchQuery);
-        const playersInMatch = [...(m.blueTeam || []), ...(m.orangeTeam || [])]
-          .map(pid => (playerMap[pid]?.name || '').toLowerCase());
-        const playerMatch = playersInMatch.some(name => name.includes(searchQuery));
-        return notesMatch || playerMatch;
-      });
+      const filtered = [...appState.matches]
+        .filter(m => historyFilter === 'ALL' || m.mode === historyFilter)
+        .filter(m => {
+          if (!query) return true;
+          const names = [...(m.blueTeam || []), ...(m.orangeTeam || [])]
+            .map(pid => playerMap[pid]?.name || '')
+            .join(' ')
+            .toLowerCase();
+          return names.includes(query) || (m.notes || '').toLowerCase().includes(query);
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="rounded-2xl bg-rl-card/70 border border-slate-800 p-12 text-center text-slate-400">
-            <i class="ph ph-clock-counter-clockwise text-4xl mb-2 block text-slate-600"></i>
-            Nessuna partita trovata. Clicca su <strong class="text-rl-orange">"Nuova Partita"</strong> per registrarne una!
+            <i class="ph ph-clock-counter-clockwise text-4xl text-slate-600 block mb-2"></i>
+            Nessuna partita trovata con i filtri attuali.
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map(m => {
-        const blueWon = Number(m.blueScore) > Number(m.orangeScore);
-        const orangeWon = Number(m.orangeScore) > Number(m.blueScore);
+      const renderTeamChips = (teamIds, playerGoals) => (teamIds || []).map(pid => {
+        const p = playerMap[pid];
+        if (!p) return '';
+        const g = playerGoals && typeof playerGoals[pid] === 'number' ? playerGoals[pid] : null;
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-xs font-medium text-white">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${p.color}"></span>
+            <span>${escapeHTML(p.name)}</span>
+            ${g !== null ? `<span class="text-emerald-400 font-semibold">${g}&#9917;</span>` : ''}
+          </span>
+        `;
+      }).join('');
 
-        const renderTeamChips = (ids, teamColor) => {
-          return (ids || []).map(pid => {
-            const p = playerMap[pid];
-            if (!p) return `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-500 text-xs italic">Eliminato</span>`;
-            return `
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border ${teamColor === 'blue' ? 'border-rl-blue/30' : 'border-rl-orange/30'} text-xs font-semibold text-white">
-                <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${p.color}"></span>
-                ${escapeHTML(p.name)}
-              </span>
-            `;
-          }).join('');
-        };
+      container.innerHTML = filtered.map(m => {
+        const bScore = Number(m.blueScore) || 0;
+        const oScore = Number(m.orangeScore) || 0;
+        const blueWon = bScore > oScore;
+        const isOT = Boolean(m.overtime);
 
         return `
-          <div class="rounded-2xl bg-rl-card/90 border border-slate-800 hover:border-slate-700 transition-all p-4 sm:p-5 shadow-lg">
-            <!-- Top meta bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800/80">
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-rl-blue font-display font-bold text-xs tracking-wider uppercase border border-slate-700">${escapeHTML(m.mode)}</span>
-                ${m.overtime ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-display font-bold text-xs tracking-wider uppercase border border-amber-500/35">OT</span>' : ''}
-                <span class="text-xs text-slate-400 flex items-center gap-1">
-                  <i class="ph ph-calendar-blank"></i>
-                  ${formatDateIT(m.date)}
-                </span>
+          <article class="rounded-2xl bg-rl-card/90 border border-slate-800 hover:border-slate-700 transition-all p-4 sm:p-5 shadow-lg space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-200 text-[11px] font-bold uppercase tracking-wider">${escapeHTML(m.mode || '2v2')}</span>
+                <span class="text-xs text-slate-400">${formatDateIT(m.date)}</span>
+                ${isOT ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider">OT (2/1 PT)</span>' : ''}
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="openMatchModal('${m.id}')" title="Modifica partita" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rl-blue/20 text-slate-400 hover:text-rl-blue transition-colors cursor-pointer">
@@ -1096,45 +1334,24 @@
               </div>
             </div>
 
-            <!-- Scoreline -->
-            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-4">
-              <!-- Blue Side -->
-              <div class="flex flex-col sm:items-end gap-2">
-                <div class="flex items-center gap-2">
-                  ${blueWon ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Vittoria</span>' : ''}
-                  <span class="text-xs font-display font-bold uppercase tracking-wider text-rl-blue">Squadra Blu</span>
-                </div>
-                <div class="flex flex-wrap sm:justify-end gap-1.5">
-                  ${renderTeamChips(m.blueTeam, 'blue')}
-                </div>
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-4">
+              <div class="flex flex-wrap items-center justify-start md:justify-end gap-1.5 ${blueWon ? 'opacity-100' : 'opacity-80'}">
+                ${renderTeamChips(m.blueTeam, m.playerGoals)}
               </div>
 
-              <!-- Score Box -->
-              <div class="flex items-center justify-center gap-3 px-5 py-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 shrink-0 mx-auto">
-                <span class="font-display text-3xl sm:text-4xl font-extrabold ${blueWon ? 'text-rl-blue' : 'text-slate-400'}">${m.blueScore}</span>
-                <span class="text-slate-600 font-display text-xl font-bold">-</span>
-                <span class="font-display text-3xl sm:text-4xl font-extrabold ${orangeWon ? 'text-rl-orange' : 'text-slate-400'}">${m.orangeScore}</span>
+              <div class="flex items-center justify-center gap-3 px-4 py-2 rounded-xl bg-slate-950/90 border border-slate-800 mx-auto">
+                <span class="font-display text-3xl font-extrabold ${blueWon ? 'text-rl-blue' : 'text-slate-400'}">${bScore}</span>
+                <span class="text-slate-600 font-bold">:</span>
+                <span class="font-display text-3xl font-extrabold ${!blueWon ? 'text-rl-orange' : 'text-slate-400'}">${oScore}</span>
               </div>
 
-              <!-- Orange Side -->
-              <div class="flex flex-col sm:items-start gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-display font-bold uppercase tracking-wider text-rl-orange">Squadra Arancione</span>
-                  ${orangeWon ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Vittoria</span>' : ''}
-                </div>
-                <div class="flex flex-wrap gap-1.5">
-                  ${renderTeamChips(m.orangeTeam, 'orange')}
-                </div>
+              <div class="flex flex-wrap items-center justify-start gap-1.5 ${!blueWon ? 'opacity-100' : 'opacity-80'}">
+                ${renderTeamChips(m.orangeTeam, m.playerGoals)}
               </div>
             </div>
 
-            ${m.notes ? `
-              <div class="mt-3 pt-2.5 border-t border-slate-800/60 text-xs text-slate-400 flex items-center gap-1.5 italic">
-                <i class="ph ph-chat-text text-slate-500"></i>
-                ${escapeHTML(m.notes)}
-              </div>
-            ` : ''}
-          </div>
+            ${m.notes ? `<p class="text-xs text-slate-400 italic flex items-center gap-1.5 pt-1"><i class="ph ph-chat-text text-rl-blue shrink-0"></i>${escapeHTML(m.notes)}</p>` : ''}
+          </article>
         `;
       }).join('');
     }
@@ -1734,6 +1951,30 @@
 
       if (blueScore === orangeScore) {
         errSpan.textContent = 'In Rocket League non ci sono pareggi! Inserisci un punteggio vincente.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const isOvertime = Boolean(document.getElementById('match-overtime-input')?.checked);
+      if (isOvertime && Math.abs(blueScore - orangeScore) !== 1) {
+        errSpan.textContent = 'In Overtime (OT) la partita può finire solo con 1 gol di scarto (es. 3-2)!';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const blueIds = Array.from(tempBlueTeam);
+      const orangeIds = Array.from(tempOrangeTeam);
+      const bluePlayerGoalsSum = blueIds.reduce((sum, pid) => sum + Math.max(0, parseInt(tempPlayerGoals[pid], 10) || 0), 0);
+      const orangePlayerGoalsSum = orangeIds.reduce((sum, pid) => sum + Math.max(0, parseInt(tempPlayerGoals[pid], 10) || 0), 0);
+
+      if (bluePlayerGoalsSum !== blueScore) {
+        errSpan.textContent = `I gol dei giocatori della Squadra Blu (${bluePlayerGoalsSum}) non tornano con il totale squadra (${blueScore}).`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (orangePlayerGoalsSum !== orangeScore) {
+        errSpan.textContent = `I gol dei giocatori della Squadra Arancione (${orangePlayerGoalsSum}) non tornano con il totale squadra (${orangeScore}).`;
         errBox.classList.remove('hidden');
         return;
       }

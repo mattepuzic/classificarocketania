@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pannello Admin - Rocket League Tracker</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif'],
+          },
+          colors: {
+            'rl-bg': '#0b0f19',
+            'rl-card': '#111827',
+            'rl-blue': '#00d2ff',
+            'rl-orange': '#ff7b00',
+          },
+          boxShadow: {
+            'neon-blue': '0 0 18px rgba(0, 210, 255, 0.28)',
+            'neon-orange': '0 0 18px rgba(255, 123, 0, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(0, 210, 255, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(255, 123, 0, 0.08) 0px, transparent 50%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rl-blue/30 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-rl-card border border-amber-500/40 shadow-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+          <i class="ph-fill ph-shield-check text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="font-display text-2xl font-bold uppercase tracking-wide text-white">Pannello Admin</h1>
+          <p class="text-xs text-slate-400">Rocket League Tracker &bull; Accesso riservato</p>
+        </div>
+      </div>
+
+      <form onsubmit="submitLogin(event)" class="space-y-4">
+        <div>
+          <label for="admin-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password Admin</label>
+          <input id="admin-password" type="password" required placeholder="Inserisci password..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors" />
+        </div>
+        <p id="login-error" class="hidden text-xs font-semibold text-rose-400"></p>
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition-all active:scale-95 cursor-pointer">
+          <i class="ph-bold ph-sign-in text-lg"></i>
+          Accedi al Pannello
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-800 text-center">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-rl-blue transition-colors">
+          <i class="ph-bold ph-arrow-left"></i>
+          Torna alla Classifica (index.html)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="admin-dashboard" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-fade-in">
+    <!-- Header -->
+    <header class="rounded-2xl bg-rl-card/90 border border-amber-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+          <i class="ph-fill ph-shield-check text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+            Pannello Admin
+            <span id="header-pending-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-sans font-extrabold">0</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">Approva, modifica o elimina le partite sincronizzate con <code class="text-rl-blue">index.html</code>.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="index.html" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-blue/15 hover:bg-rl-blue/25 border border-rl-blue/40 text-rl-blue font-semibold text-xs sm:text-sm transition-all">
+          <i class="ph-bold ph-arrow-left text-base"></i>
+          Vai a Classifica
+        </a>
+        <button onclick="logout()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 font-semibold text-xs sm:text-sm transition-all cursor-pointer">
+          <i class="ph-bold ph-sign-out text-base"></i>
+          Esci
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary KPIs -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="rounded-2xl bg-rl-card border border-amber-500/30 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-wider font-semibold text-amber-300">In Attesa</p>
+          <p id="kpi-pending" class="font-display text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+          <i class="ph-fill ph-clock text-xl"></i>
+        </div>
+      </div>
+      <div class="rounded-2xl bg-rl-card border border-emerald-500/30 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-wider font-semibold text-emerald-300">Approvate</p>
+          <p id="kpi-approved" class="font-display text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+          <i class="ph-fill ph-check-circle text-xl"></i>
+        </div>
+      </div>
+      <div class="rounded-2xl bg-rl-card border border-slate-800 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-wider font-semibold text-slate-400">Giocatori</p>
+          <p id="kpi-players" class="font-display text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rl-blue/15 text-rl-blue flex items-center justify-center">
+          <i class="ph-fill ph-users text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Matches -->
+    <section class="rounded-2xl bg-rl-card border border-amber-500/30 p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_rgba(251,191,36,0.85)]"></span>
+          Partite in Attesa di Approvazione
+        </h2>
+        <button onclick="reloadFromStorage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-colors cursor-pointer">
+          <i class="ph-bold ph-arrows-clockwise"></i>
+          Aggiorna
+        </button>
+      </div>
+      <div id="pending-list" class="space-y-3"></div>
+    </section>
+
+    <!-- Approved Matches -->
+    <section class="rounded-2xl bg-rl-card border border-slate-800 p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+          <i class="ph-fill ph-check-circle text-emerald-400"></i>
+          Partite Approvate
+        </h2>
+      </div>
+      <div id="approved-list" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <!-- EDIT MATCH MODAL -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-rl-card border border-slate-700 shadow-2xl p-6 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold uppercase text-white">Modifica Partita</h3>
+        <button onclick="closeEditModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveEditedMatch(event)" class="space-y-4">
+        <input type="hidden" id="edit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Data</label>
+            <input id="edit-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-rl-blue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Modalit&agrave;</label>
+            <select id="edit-mode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-rl-blue">
+              <option value="1v1">1v1</option>
+              <option value="2v2">2v2</option>
+              <option value="3v3">3v3</option>
+              <option value="3v2">3v2</option>
+              <option value="2v1">2v1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-rl-blue mb-1">Gol Squadra Blu</label>
+            <input id="edit-blue-score" type="number" min="0" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-rl-blue/40 text-white text-sm focus:outline-none focus:border-rl-blue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-rl-orange mb-1">Gol Squadra Arancione</label>
+            <input id="edit-orange-score" type="number" min="0" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-rl-orange/40 text-white text-sm focus:outline-none focus:border-rl-orange" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-amber-300 font-semibold cursor-pointer">
+          <input id="edit-overtime" type="checkbox" class="w-4 h-4 rounded accent-amber-400" />
+          Partita finita in Overtime (OT) &mdash; solo 1 gol di scarto
+        </label>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Note</label>
+          <input id="edit-notes" type="text" placeholder="Note opzionali..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-rl-blue" />
+        </div>
+
+        <p id="edit-error" class="hidden text-xs font-semibold text-rose-400"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold cursor-pointer">Annulla</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-rl-blue hover:bg-cyan-300 text-slate-950 text-sm font-bold cursor-pointer">Salva Modifiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = 'matte1234';
+    const STORAGE_KEY_CANDIDATES = ['rl_friends_tracker_v1', 'rl_league_data_v1', 'rocket_league_tracker_data', 'rl_tracker_data'];
+    let activeStorageKey = STORAGE_KEY_CANDIDATES[0];
+    let appState = { players: [], matches: [] };
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'error'
+        ? 'bg-rose-500/20 border-rose-500/40 text-rose-200'
+        : type === 'info'
+          ? 'bg-sky-500/20 border-sky-500/40 text-sky-200'
+          : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border backdrop-blur-md text-xs sm:text-sm font-semibold shadow-lg ${color}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function detectAndLoadData() {
+      for (const key of STORAGE_KEY_CANDIDATES) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.matches)) {
+              activeStorageKey = key;
+              appState = {
+                players: Array.isArray(parsed.players) ? parsed.players : [],
+                matches: parsed.matches
+              };
+              return;
+            }
+          } catch (e) {
+            console.warn('Errore lettura storage:', key, e);
+          }
+        }
+      }
+      // Fallback: cerca qualsiasi chiave con players e matches
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || '');
+          if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.matches)) {
+            activeStorageKey = key;
+            appState = parsed;
+            return;
+          }
+        } catch (e) {}
+      }
+      appState = { players: [], matches: [] };
+    }
+
+    function saveData() {
+      localStorage.setItem(activeStorageKey, JSON.stringify(appState));
+    }
+
+    function reloadFromStorage() {
+      detectAndLoadData();
+      renderDashboard();
+      showToast('Dati aggiornati da index.html!', 'info');
+    }
+
+    function formatDateIT(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-password').value;
+      const err = document.getElementById('login-error');
+      if (input === ADMIN_PASSWORD) {
+        sessionStorage.setItem('rl_admin_logged_in', '1');
+        err.classList.add('hidden');
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        detectAndLoadData();
+        renderDashboard();
+        showToast('Accesso Admin effettuato!');
+      } else {
+        err.textContent = 'Password errata. Riprova.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('rl_admin_logged_in');
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function approveMatch(id) {
+      const m = appState.matches.find(item => item.id === id);
+      if (!m) return;
+      m.status = 'approved';
+      saveData();
+      renderDashboard();
+      showToast('Partita approvata! Ora appare nella classifica di index.html.');
+    }
+
+    function deleteMatch(id) {
+      const idx = appState.matches.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      appState.matches.splice(idx, 1);
+      saveData();
+      renderDashboard();
+      showToast('Partita eliminata definitivamente.', 'info');
+    }
+
+    function openEditModal(id) {
+      const m = appState.matches.find(item => item.id === id);
+      if (!m) return;
+      document.getElementById('edit-id').value = m.id;
+      document.getElementById('edit-date').value = m.date || '';
+      document.getElementById('edit-mode').value = m.mode || '2v2';
+      document.getElementById('edit-blue-score').value = Number(m.blueScore) || 0;
+      document.getElementById('edit-orange-score').value = Number(m.orangeScore) || 0;
+      document.getElementById('edit-overtime').checked = Boolean(m.overtime);
+      document.getElementById('edit-notes').value = m.notes || '';
+      document.getElementById('edit-error').classList.add('hidden');
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    function saveEditedMatch(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const blueScore = parseInt(document.getElementById('edit-blue-score').value, 10) || 0;
+      const orangeScore = parseInt(document.getElementById('edit-orange-score').value, 10) || 0;
+      const overtime = document.getElementById('edit-overtime').checked;
+      const err = document.getElementById('edit-error');
+
+      if (blueScore === orangeScore) {
+        err.textContent = 'Non sono ammessi pareggi su Rocket League.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (overtime && Math.abs(blueScore - orangeScore) !== 1) {
+        err.textContent = 'In Overtime (OT) ci può essere solo 1 gol di scarto.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const m = appState.matches.find(item => item.id === id);
+      if (!m) return;
+      m.date = document.getElementById('edit-date').value;
+      m.mode = document.getElementById('edit-mode').value;
+      m.blueScore = blueScore;
+      m.orangeScore = orangeScore;
+      m.overtime = overtime;
+      m.notes = document.getElementById('edit-notes').value.trim();
+
+      saveData();
+      closeEditModal();
+      renderDashboard();
+      showToast('Partita aggiornata con successo!');
+    }
+
+    function renderDashboard() {
+      const pending = appState.matches.filter(m => m.status === 'pending');
+      const approved = appState.matches.filter(m => m.status !== 'pending');
+
+      document.getElementById('kpi-pending').textContent = pending.length;
+      document.getElementById('kpi-approved').textContent = approved.length;
+      document.getElementById('kpi-players').textContent = appState.players.length;
+
+      const badge = document.getElementById('header-pending-badge');
+      badge.textContent = pending.length;
+      badge.classList.toggle('hidden', pending.length === 0);
+
+      const playerMap = {};
+      appState.players.forEach(p => { playerMap[p.id] = p.name; });
+      const names = ids => (ids || []).map(id => playerMap[id]).filter(Boolean).join(', ') || 'Giocatori';
+
+      const pendingList = document.getElementById('pending-list');
+      if (pending.length === 0) {
+        pendingList.innerHTML = `<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-6 text-center text-sm text-slate-400">Nessuna partita in attesa di approvazione.</div>`;
+      } else {
+        pendingList.innerHTML = pending.map(m => `
+          <div class="rounded-xl bg-slate-900/90 border border-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold uppercase text-slate-200">${escapeHTML(m.mode || '2v2')}</span>
+                <span class="text-xs text-slate-400">${formatDateIT(m.date)}</span>
+                ${m.overtime ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">OT</span>' : ''}
+              </div>
+              <div class="text-sm flex flex-wrap items-center gap-2">
+                <span class="text-rl-blue font-semibold">${escapeHTML(names(m.blueTeam))}</span>
+                <span class="font-display font-extrabold text-lg text-white">${Number(m.blueScore) || 0} - ${Number(m.orangeScore) || 0}</span>
+                <span class="text-rl-orange font-semibold">${escapeHTML(names(m.orangeTeam))}</span>
+              </div>
+              ${m.notes ? `<p class="text-xs text-slate-400 italic">"${escapeHTML(m.notes)}"</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="approveMatch('${m.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors cursor-pointer">
+                <i class="ph-bold ph-check"></i> Accetta
+              </button>
+              <button onclick="openEditModal('${m.id}')" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-slate-800 hover:bg-rl-blue/20 text-slate-300 hover:text-rl-blue text-xs font-semibold transition-colors cursor-pointer">
+                <i class="ph-bold ph-pencil-simple"></i> Modifica
+              </button>
+              <button onclick="deleteMatch('${m.id}')" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold transition-colors cursor-pointer">
+                <i class="ph-bold ph-trash"></i> Elimina
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const approvedList = document.getElementById('approved-list');
+      if (approved.length === 0) {
+        approvedList.innerHTML = `<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-6 text-center text-sm text-slate-400">Nessuna partita approvata presente.</div>`;
+      } else {
+        approvedList.innerHTML = [...approved]
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+          .map(m => `
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm min-w-0">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold uppercase text-slate-300">${escapeHTML(m.mode || '2v2')}</span>
+                <span class="text-slate-400">${formatDateIT(m.date)}</span>
+                ${m.overtime ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">OT</span>' : ''}
+                <span class="text-rl-blue font-semibold">${escapeHTML(names(m.blueTeam))}</span>
+                <span class="font-display font-bold text-white text-base">${Number(m.blueScore) || 0} - ${Number(m.orangeScore) || 0}</span>
+                <span class="text-rl-orange font-semibold">${escapeHTML(names(m.orangeTeam))}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openEditModal('${m.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rl-blue/20 text-slate-300 hover:text-rl-blue text-xs font-semibold transition-colors cursor-pointer">
+                  <i class="ph-bold ph-pencil-simple"></i> Modifica
+                </button>
+                <button onclick="deleteMatch('${m.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold transition-colors cursor-pointer">
+                  <i class="ph-bold ph-trash"></i> Elimina
+                </button>
+              </div>
+            </div>
+          `).join('');
+      }
+    }
+
+    // Auto-login se già autenticato nella stessa sessione
+    window.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem('rl_admin_logged_in') === '1') {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        detectAndLoadData();
+        renderDashboard();
+      }
+    });
+
+    // Aggiornamento in tempo reale se un'altra scheda modifica localStorage
+    window.addEventListener('storage', () => {
+      if (sessionStorage.getItem('rl_admin_logged_in') === '1') {
+        detectAndLoadData();
+        renderDashboard();
+      }
+    });
+  </script>
+</body>
+</html>

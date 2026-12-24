@@ -170,20 +170,24 @@
     <!-- Navigation Tabs -->
     <div class="flex items-center justify-between gap-4 mb-5">
       <div class="inline-flex p-1 rounded-xl bg-rl-surface border border-slate-800 w-full sm:w-auto">
-        <button id="tab-leaderboard" onclick="switchTab('leaderboard')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+        <button id="tab-leaderboard" onclick="switchTab('leaderboard')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
           <i class="ph-bold ph-trophy text-base"></i>
           Classifica
         </button>
-        <button id="tab-history" onclick="switchTab('history')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+        <button id="tab-history" onclick="switchTab('history')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
           <i class="ph-bold ph-clock-counter-clockwise text-base"></i>
           Storico Partite
           <span id="history-count-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button id="tab-players" onclick="switchTab('players')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+          <i class="ph-bold ph-users text-base"></i>
+          Giocatori
         </button>
       </div>
 
       <p class="hidden md:flex items-center gap-1.5 text-xs text-slate-400">
         <i class="ph ph-info text-rl-blue"></i>
-        Clicca su un giocatore per modificarlo o eliminarlo.
+        Clicca su un giocatore per vedere le sue statistiche e il grafico.
       </p>
     </div>
 
@@ -265,6 +269,66 @@
       </div>
     </section>
 
+    <!-- VIEW 3: PLAYERS MANAGEMENT -->
+    <section id="view-players" class="hidden space-y-4 animate-fade-in">
+      <div class="rounded-2xl bg-rl-card/85 border border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+            <i class="ph-fill ph-users-three text-emerald-400"></i>
+            Gestione Giocatori
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Aggiungi nuovi amici, modifica nomi e colori oppure elimina un profilo.</p>
+        </div>
+        <button onclick="openPlayerModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rl-blue/15 hover:bg-rl-blue/25 border border-rl-blue/40 text-rl-blue font-semibold text-sm shadow-neon-blue transition-all active:scale-95 cursor-pointer">
+          <i class="ph-bold ph-user-plus text-lg"></i>
+          Nuovo Giocatore
+        </button>
+      </div>
+      <div id="players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: PLAYER STATS & LINE CHART           -->
+  <!-- ========================================== -->
+  <div id="player-stats-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in overflow-y-auto">
+    <div class="w-full max-w-2xl my-auto rounded-2xl bg-rl-card border border-slate-700 shadow-2xl overflow-hidden animate-slide-up">
+      <div class="px-6 py-4 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="stats-player-avatar" class="w-11 h-11 rounded-xl flex items-center justify-center font-display text-lg font-extrabold text-white border border-white/20 shrink-0"></div>
+          <div class="min-w-0">
+            <h3 id="stats-player-name" class="font-display text-2xl font-bold uppercase tracking-wide text-white truncate leading-tight">Giocatore</h3>
+            <p id="stats-player-subtitle" class="text-xs text-slate-400">Rendimento e progressione</p>
+          </div>
+        </div>
+        <button onclick="closePlayerStatsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+        <!-- KPI Grid -->
+        <div id="stats-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <!-- Line Chart Card -->
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
+              <i class="ph-bold ph-trend-up text-rl-blue"></i>
+              Andamento Cumulativo
+            </span>
+            <div class="inline-flex p-1 rounded-lg bg-slate-950 border border-slate-800">
+              <button id="chart-btn-points" onclick="setStatsChartMetric('points')" class="px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer">Punti</button>
+              <button id="chart-btn-goals" onclick="setStatsChartMetric('goals')" class="px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer">Gol Fatti</button>
+            </div>
+          </div>
+          <div id="stats-chart-container" class="w-full h-52 sm:h-60 flex items-center justify-center"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================== -->
@@ -285,39 +349,35 @@
       <form id="player-form" onsubmit="savePlayer(event)" class="p-6 space-y-5">
         <input type="hidden" id="player-id-input" />
 
-        <!-- Preview Avatar -->
-        <div class="flex flex-col items-center gap-2 pb-1">
-          <div id="player-avatar-preview" class="w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-display font-extrabold text-white shadow-lg border-2 border-white/20 transition-all">
-            ?
+        <!-- Avatar Live Preview + Name Input -->
+        <div class="flex items-center gap-4">
+          <div id="player-avatar-preview" class="w-16 h-16 rounded-2xl flex items-center justify-center font-display text-2xl font-extrabold text-white border border-white/20 shadow-lg shrink-0" style="background-color: #00a8ff">
+            ??
           </div>
-          <span class="text-xs text-slate-400">Anteprima badge giocatore</span>
+          <div class="flex-1">
+            <label for="player-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nome / Nickname</label>
+            <input id="player-name-input" type="text" required maxlength="24" oninput="updateAvatarPreview()" placeholder="Es. Marco" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-rl-blue transition-colors" />
+          </div>
         </div>
 
-        <!-- Name -->
+        <!-- Color Swatches -->
         <div>
-          <label for="player-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nome Giocatore *</label>
-          <input id="player-name-input" type="text" maxlength="20" required oninput="updateAvatarPreview()" placeholder="Es. Marco, Ale, Kikko..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-rl-blue focus:ring-1 focus:ring-rl-blue transition-all" />
-        </div>
-
-        <!-- Color Picker -->
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Colore Avatar</label>
-          <div id="color-swatches" class="flex flex-wrap gap-2.5">
-            <!-- Generated by JS -->
-          </div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Colore Avatar</label>
+          <div id="color-swatches" class="flex flex-wrap gap-2.5"></div>
         </div>
 
         <!-- Actions -->
-        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-800">
-          <button type="button" id="btn-delete-player" onclick="requestDeleteCurrentPlayer()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-semibold text-sm transition-colors cursor-pointer flex items-center gap-1.5">
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+          <button type="button" id="btn-delete-player" onclick="requestDeleteCurrentPlayer()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-sm font-semibold transition-colors cursor-pointer">
             <i class="ph-bold ph-trash"></i>
             Elimina
           </button>
           <div class="flex items-center gap-2.5 ml-auto">
-            <button type="button" onclick="closePlayerModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors cursor-pointer">
+            <button type="button" onclick="closePlayerModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors cursor-pointer">
               Annulla
             </button>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rl-blue hover:bg-sky-400 text-slate-950 font-bold text-sm shadow-neon-blue transition-all active:scale-95 cursor-pointer">
+            <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-rl-blue hover:bg-rl-blueGlow text-slate-950 text-sm font-bold shadow-neon-blue transition-all cursor-pointer">
+              <i class="ph-bold ph-check"></i>
               Salva
             </button>
           </div>
@@ -344,80 +404,77 @@
       <form id="match-form" onsubmit="saveMatch(event)" class="p-5 sm:p-6 space-y-5 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="match-id-input" />
 
-        <!-- Top row: Mode & Date -->
+        <!-- Mode & Date Row -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="match-mode-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Tipo di Partita</label>
+            <label for="match-mode-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Modalità</label>
             <select id="match-mode-input" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-rl-blue transition-colors">
-              <option value="1v1">1v1 — Duello</option>
-              <option value="2v2" selected>2v2 — Doppio</option>
-              <option value="3v3">3v3 — Standard</option>
+              <option value="1v1">1v1 (Duel)</option>
+              <option value="2v2" selected>2v2 (Doubles)</option>
+              <option value="3v3">3v3 (Standard)</option>
               <option value="Libera">Libera / Custom</option>
             </select>
           </div>
           <div>
-            <label for="match-date-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Data Partita</label>
-            <input id="match-date-input" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-rl-blue transition-colors [color-scheme:dark]" />
+            <label for="match-date-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Data</label>
+            <input id="match-date-input" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-rl-blue transition-colors" />
           </div>
         </div>
 
-        <!-- Scoreboard & Team Selection -->
+        <!-- Teams & Scores -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- BLUE TEAM -->
+          <!-- Blue Team Box -->
           <div class="rounded-2xl bg-rl-blue/5 border border-rl-blue/30 p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="font-display text-lg font-bold uppercase tracking-wider text-rl-blue flex items-center gap-1.5">
-                <i class="ph-fill ph-shield"></i>
+              <span class="font-display text-base font-bold uppercase tracking-wider text-rl-blue flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rl-blue"></span>
                 Squadra Blu
               </span>
-              <div class="flex items-center gap-2">
-                <label class="text-[11px] uppercase text-slate-400 font-semibold">Gol</label>
-                <input id="match-blue-score" type="number" min="0" max="99" value="0" required class="w-16 h-11 text-center font-display text-2xl font-extrabold rounded-xl bg-slate-900 border border-rl-blue/50 text-rl-blue focus:outline-none focus:ring-2 focus:ring-rl-blue" />
+              <div class="flex items-center gap-1.5">
+                <label for="match-blue-score" class="text-[11px] uppercase text-slate-400 font-semibold">Gol</label>
+                <input id="match-blue-score" type="number" min="0" max="99" value="0" required class="w-16 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-rl-blue/40 text-center font-display text-xl font-extrabold text-rl-blue focus:outline-none focus:border-rl-blue" />
               </div>
             </div>
-            <p class="text-[11px] text-slate-400">Seleziona i giocatori nella Squadra Blu:</p>
-            <div id="match-blue-players" class="flex flex-wrap gap-2">
-              <!-- Player toggle chips -->
-            </div>
+            <p class="text-[11px] text-slate-400">Seleziona i giocatori della Squadra Blu:</p>
+            <div id="match-blue-players" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <!-- ORANGE TEAM -->
+          <!-- Orange Team Box -->
           <div class="rounded-2xl bg-rl-orange/5 border border-rl-orange/30 p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="font-display text-lg font-bold uppercase tracking-wider text-rl-orange flex items-center gap-1.5">
-                <i class="ph-fill ph-shield"></i>
+              <span class="font-display text-base font-bold uppercase tracking-wider text-rl-orange flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rl-orange"></span>
                 Squadra Arancione
               </span>
-              <div class="flex items-center gap-2">
-                <label class="text-[11px] uppercase text-slate-400 font-semibold">Gol</label>
-                <input id="match-orange-score" type="number" min="0" max="99" value="0" required class="w-16 h-11 text-center font-display text-2xl font-extrabold rounded-xl bg-slate-900 border border-rl-orange/50 text-rl-orange focus:outline-none focus:ring-2 focus:ring-rl-orange" />
+              <div class="flex items-center gap-1.5">
+                <label for="match-orange-score" class="text-[11px] uppercase text-slate-400 font-semibold">Gol</label>
+                <input id="match-orange-score" type="number" min="0" max="99" value="0" required class="w-16 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-rl-orange/40 text-center font-display text-xl font-extrabold text-rl-orange focus:outline-none focus:border-rl-orange" />
               </div>
             </div>
-            <p class="text-[11px] text-slate-400">Seleziona i giocatori nella Squadra Arancione:</p>
-            <div id="match-orange-players" class="flex flex-wrap gap-2">
-              <!-- Player toggle chips -->
-            </div>
+            <p class="text-[11px] text-slate-400">Seleziona i giocatori della Squadra Arancione:</p>
+            <div id="match-orange-players" class="flex flex-wrap gap-2"></div>
           </div>
-        </div>
-
-        <!-- Inline Validation Message -->
-        <div id="match-error-msg" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-2.5 text-xs text-rose-300 flex items-center gap-2">
-          <i class="ph-bold ph-warning-circle text-base shrink-0"></i>
-          <span></span>
         </div>
 
         <!-- Optional Notes -->
         <div>
-          <label for="match-notes-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Note opzionali</label>
-          <input id="match-notes-input" type="text" maxlength="100" placeholder="Es. Gol all'overtime al 2:15, rimonta epica..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-rl-blue transition-colors" />
+          <label for="match-notes-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Note opzionali (es. overtime, clip, MVP)</label>
+          <input id="match-notes-input" type="text" maxlength="120" placeholder="Es. Gol decisivo all'overtime..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rl-blue transition-colors" />
         </div>
 
-        <!-- Actions -->
-        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
-          <button type="button" onclick="closeMatchModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors cursor-pointer">
+        <!-- Validation Error Message -->
+        <div id="match-error-msg" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-2.5 text-xs font-semibold text-rose-300 flex items-center gap-2">
+          <i class="ph-bold ph-warning text-base shrink-0"></i>
+          <span></span>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800/80">
+          <button type="button" onclick="closeMatchModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors cursor-pointer">
             Annulla
           </button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-rl-orange to-orange-600 hover:from-orange-500 hover:to-rl-orange text-white font-bold text-sm shadow-neon-orange transition-all active:scale-95 cursor-pointer">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rl-orange to-orange-600 hover:from-orange-500 hover:to-rl-orange text-white text-sm font-bold shadow-neon-orange transition-all cursor-pointer">
+            <i class="ph-bold ph-check-circle"></i>
             Salva Partita
           </button>
         </div>
@@ -426,20 +483,22 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- MODAL: CUSTOM CONFIRMATION DIALOG          -->
+  <!-- MODAL: CONFIRMATION DIALOG                 -->
   <!-- ========================================== -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-    <div class="w-full max-w-sm rounded-2xl bg-rl-card border border-slate-700 shadow-2xl p-6 text-center animate-slide-up">
-      <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-500/15 text-rose-400 flex items-center justify-center">
-        <i class="ph-bold ph-warning text-2xl"></i>
+    <div class="w-full max-w-sm rounded-2xl bg-rl-card border border-slate-700 shadow-2xl p-6 space-y-4 animate-slide-up">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+          <i class="ph-bold ph-warning-circle text-2xl"></i>
+        </div>
+        <h3 id="confirm-title" class="font-display text-lg font-bold text-white">Conferma azione</h3>
       </div>
-      <h4 id="confirm-title" class="font-display text-xl font-bold text-white mb-1">Sei sicuro?</h4>
-      <p id="confirm-message" class="text-sm text-slate-400 mb-6"></p>
-      <div class="flex items-center justify-center gap-3">
-        <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors cursor-pointer">
+      <p id="confirm-message" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors cursor-pointer">
           Annulla
         </button>
-        <button id="confirm-action-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm transition-colors cursor-pointer">
+        <button id="confirm-action-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition-colors cursor-pointer">
           Conferma
         </button>
       </div>
@@ -558,8 +617,8 @@
     let tempBlueTeam = new Set();
     let tempOrangeTeam = new Set();
     let confirmCallback = null;
-
-    // Caricamento e salvataggio su localStorage + Firebase Realtime Database
+    let statsModalPlayerId = null;
+    let statsChartMetric = 'points';
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -739,6 +798,7 @@
       renderPodium(standings);
       renderLeaderboardTable(standings);
       renderHistory();
+      renderPlayersManager(standings);
       updateTabStyles();
       document.getElementById('history-count-badge').textContent = appState.matches.length;
     }
@@ -809,7 +869,7 @@
       container.innerHTML = top3.map((p, idx) => {
         const b = badges[idx];
         return `
-          <div onclick="openPlayerModal('${p.id}')" class="${b.cls} border rounded-2xl p-4 sm:p-5 cursor-pointer hover:scale-[1.015] transition-all shadow-lg flex items-center justify-between gap-4">
+          <div onclick="openPlayerStatsModal('${p.id}')" class="${b.cls} border rounded-2xl p-4 sm:p-5 cursor-pointer hover:scale-[1.015] transition-all shadow-lg flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="relative shrink-0">
                 <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-display text-xl font-extrabold text-white shadow-md border border-white/20" style="background-color: ${p.color}">
@@ -864,7 +924,7 @@
                          'bg-gradient-to-r from-rl-orange to-rose-500';
 
         return `
-          <tr onclick="openPlayerModal('${p.id}')" class="hover:bg-slate-800/60 transition-colors cursor-pointer group">
+          <tr onclick="openPlayerStatsModal('${p.id}')" class="hover:bg-slate-800/60 transition-colors cursor-pointer group">
             <td class="py-3.5 px-4 text-center">${posBadge}</td>
             <td class="py-3.5 px-4">
               <div class="flex items-center gap-3">
@@ -873,7 +933,7 @@
                 </div>
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="font-semibold text-white group-hover:text-rl-blue transition-colors truncate">${escapeHTML(p.name)}</span>
-                  <i class="ph-bold ph-pencil-simple text-xs text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                  <i class="ph-bold ph-chart-line-up text-xs text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity"></i>
                 </div>
               </div>
             </td>
@@ -1025,19 +1085,190 @@
       currentTab = tab;
       document.getElementById('view-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
       document.getElementById('view-history').classList.toggle('hidden', tab !== 'history');
+      document.getElementById('view-players').classList.toggle('hidden', tab !== 'players');
       updateTabStyles();
     }
 
     function updateTabStyles() {
       const lbBtn = document.getElementById('tab-leaderboard');
       const hiBtn = document.getElementById('tab-history');
-      if (currentTab === 'leaderboard') {
-        lbBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer bg-rl-blue text-slate-950 shadow-neon-blue';
-        hiBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-white';
-      } else {
-        hiBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer bg-rl-orange text-slate-950 shadow-neon-orange';
-        lbBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-white';
+      const plBtn = document.getElementById('tab-players');
+      const base = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer';
+      lbBtn.className = `${base} ${currentTab === 'leaderboard' ? 'bg-rl-blue text-slate-950 shadow-neon-blue' : 'text-slate-400 hover:text-white'}`;
+      hiBtn.className = `${base} ${currentTab === 'history' ? 'bg-rl-orange text-slate-950 shadow-neon-orange' : 'text-slate-400 hover:text-white'}`;
+      plBtn.className = `${base} ${currentTab === 'players' ? 'bg-emerald-400 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+    }
+
+    // Render Scheda Gestione Giocatori
+    function renderPlayersManager(standings) {
+      const grid = document.getElementById('players-grid');
+      if (!grid) return;
+      if (standings.length === 0) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 lg:col-span-3 rounded-2xl bg-rl-card/70 border border-slate-800 p-12 text-center text-slate-400">
+            <i class="ph ph-users text-4xl mb-2 block text-slate-600"></i>
+            Nessun giocatore presente. Clicca su <strong class="text-rl-blue">"Nuovo Giocatore"</strong> per aggiungerne uno!
+          </div>
+        `;
+        return;
       }
+
+      grid.innerHTML = standings.map(p => `
+        <div class="rounded-2xl bg-rl-card/90 border border-slate-800 p-4 flex items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-display text-lg font-extrabold text-white border border-white/20 shrink-0" style="background-color: ${p.color}">
+              ${getInitials(p.name)}
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-display text-xl font-bold text-white truncate leading-tight">${escapeHTML(p.name)}</h3>
+              <p class="text-xs text-slate-400">${p.pt} PT &bull; ${p.gf} Gol &bull; ${p.pg} PG</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openPlayerStatsModal('${p.id}')" title="Vedi statistiche" class="p-2 rounded-xl bg-slate-800/80 hover:bg-rl-blue/20 text-slate-300 hover:text-rl-blue transition-colors cursor-pointer">
+              <i class="ph-bold ph-chart-line-up text-base"></i>
+            </button>
+            <button onclick="openPlayerModal('${p.id}')" title="Modifica giocatore" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-rl-orange/20 text-slate-200 hover:text-rl-orange text-xs font-semibold transition-colors cursor-pointer">
+              <i class="ph-bold ph-pencil-simple text-sm"></i>
+              Modifica
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // PLAYER STATS MODAL & CUMULATIVE LINE CHART
+    // ==========================================
+    function openPlayerStatsModal(playerId) {
+      const player = appState.players.find(p => p.id === playerId);
+      if (!player) return;
+      statsModalPlayerId = playerId;
+
+      const avatar = document.getElementById('stats-player-avatar');
+      avatar.textContent = getInitials(player.name);
+      avatar.style.backgroundColor = player.color;
+      document.getElementById('stats-player-name').textContent = player.name;
+
+      const standings = calculateStandings();
+      const pos = standings.findIndex(s => s.id === playerId) + 1;
+      const st = standings.find(s => s.id === playerId) || { pg: 0, v: 0, s: 0, gf: 0, gs: 0, dr: 0, pt: 0, winRate: 0 };
+
+      document.getElementById('stats-player-subtitle').textContent = pos > 0 ? `${pos}° in classifica generale • ${st.pg} partite giocate` : 'Statistiche giocatore';
+
+      const drText = st.dr > 0 ? `+${st.dr}` : `${st.dr}`;
+      document.getElementById('stats-kpi-grid').innerHTML = `
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Punti</p>
+          <p class="font-display text-2xl font-extrabold text-rl-blue leading-tight">${st.pt}</p>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Gol Fatti</p>
+          <p class="font-display text-2xl font-extrabold text-rl-orange leading-tight">${st.gf}</p>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Win Rate</p>
+          <p class="font-display text-2xl font-extrabold text-emerald-400 leading-tight">${st.winRate}%</p>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Diff. Reti</p>
+          <p class="font-display text-2xl font-extrabold text-white leading-tight">${drText}</p>
+        </div>
+      `;
+
+      renderStatsChart();
+      document.getElementById('player-stats-modal').classList.remove('hidden');
+    }
+
+    function closePlayerStatsModal() {
+      document.getElementById('player-stats-modal').classList.add('hidden');
+    }
+
+    function setStatsChartMetric(metric) {
+      statsChartMetric = metric;
+      renderStatsChart();
+    }
+
+    function renderStatsChart() {
+      const container = document.getElementById('stats-chart-container');
+      const btnPts = document.getElementById('chart-btn-points');
+      const btnGls = document.getElementById('chart-btn-goals');
+
+      btnPts.className = `px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${statsChartMetric === 'points' ? 'bg-rl-blue text-slate-950' : 'text-slate-400 hover:text-white'}`;
+      btnGls.className = `px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${statsChartMetric === 'goals' ? 'bg-rl-orange text-slate-950' : 'text-slate-400 hover:text-white'}`;
+
+      const playerMatches = [...appState.matches]
+        .filter(m => (m.blueTeam || []).includes(statsModalPlayerId) || (m.orangeTeam || []).includes(statsModalPlayerId))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      if (playerMatches.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 text-center">Nessuna partita disputata da questo giocatore.</p>`;
+        return;
+      }
+
+      // Costruisce la serie cumulativa partendo da 0
+      const points = [{ label: 'Inizio', value: 0 }];
+      let running = 0;
+      playerMatches.forEach((m, idx) => {
+        const isBlue = (m.blueTeam || []).includes(statsModalPlayerId);
+        const myScore = Number(isBlue ? m.blueScore : m.orangeScore) || 0;
+        const oppScore = Number(isBlue ? m.orangeScore : m.blueScore) || 0;
+        if (statsChartMetric === 'points') {
+          if (myScore > oppScore) running += 3;
+        } else {
+          running += myScore;
+        }
+        points.push({ label: formatDateIT(m.date).slice(0, 5), value: running, matchNum: idx + 1 });
+      });
+
+      const W = 560, H = 210;
+      const padL = 40, padR = 20, padT = 20, padB = 34;
+      const maxVal = Math.max(3, ...points.map(p => p.value));
+      const strokeColor = statsChartMetric === 'points' ? '#00a8ff' : '#ff7b00';
+      const fillId = `grad-${statsChartMetric}`;
+
+      const getX = (i) => padL + (i / Math.max(1, points.length - 1)) * (W - padL - padR);
+      const getY = (v) => padT + (1 - v / maxVal) * (H - padT - padB);
+
+      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(p.value).toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${getX(points.length - 1).toFixed(1)} ${H - padB} L ${getX(0).toFixed(1)} ${H - padB} Z`;
+
+      const gridLines = [0, 0.5, 1].map(frac => {
+        const val = Math.round(maxVal * frac);
+        const y = getY(val);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-dasharray="4 4" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11">${val}</text>
+        `;
+      }).join('');
+
+      const circles = points.map((p, i) => {
+        const x = getX(i).toFixed(1);
+        const y = getY(p.value).toFixed(1);
+        return `
+          <circle cx="${x}" cy="${y}" r="4.5" fill="${strokeColor}" stroke="#0f172a" stroke-width="2">
+            <title>${p.label}: ${p.value} ${statsChartMetric === 'points' ? 'PT' : 'Gol'}</title>
+          </circle>
+          ${(points.length <= 8 || i === 0 || i === points.length - 1 || i % Math.ceil(points.length / 6) === 0)
+            ? `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#64748b" font-size="10">${p.label}</text>`
+            : ''}
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
+          <defs>
+            <linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${areaPath}" fill="url(#${fillId})" />
+          <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          ${circles}
+        </svg>
+      `;
     }
 
     function setHistoryFilter(filter) {
@@ -1338,10 +1569,13 @@
       confirmCallback = null;
     }
 
-    document.getElementById('confirm-action-btn').addEventListener('click', () => {
-      if (typeof confirmCallback === 'function') confirmCallback();
-      closeConfirmModal();
-    });
+    const confirmActionBtn = document.getElementById('confirm-action-btn');
+    if (confirmActionBtn) {
+      confirmActionBtn.addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') confirmCallback();
+        closeConfirmModal();
+      });
+    }
 
     function toggleSettingsMenu(e) {
       e.stopPropagation();
@@ -1430,6 +1664,9 @@
     window.requestDeleteMatch = requestDeleteMatch;
     window.openPlayerModal = openPlayerModal;
     window.closePlayerModal = closePlayerModal;
+    window.openPlayerStatsModal = openPlayerStatsModal;
+    window.closePlayerStatsModal = closePlayerStatsModal;
+    window.setStatsChartMetric = setStatsChartMetric;
     window.savePlayer = savePlayer;
     window.selectPlayerColor = selectPlayerColor;
     window.updateAvatarPreview = updateAvatarPreview;

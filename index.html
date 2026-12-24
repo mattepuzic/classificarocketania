@@ -206,19 +206,20 @@
             Classifica Generale
           </h2>
           <span class="text-xs text-slate-400">
-            Criteri: <strong class="text-slate-200">Punti</strong> (3V / 0S) &rarr; <strong class="text-slate-200">DR</strong> &rarr; <strong class="text-slate-200">GF</strong>
+            Criteri: <strong class="text-slate-200">Punti</strong> (3V/0S &bull; OT 2V/1S) &rarr; <strong class="text-slate-200">DR</strong> &rarr; <strong class="text-slate-200">GF</strong>
           </span>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[760px]">
+          <table class="w-full text-left border-collapse min-w-[860px]">
             <thead>
               <tr class="bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
                 <th class="py-3.5 px-4 text-center w-16">Pos</th>
                 <th class="py-3.5 px-4">Giocatore</th>
                 <th class="py-3.5 px-3 text-center" title="Partite Giocate">PG</th>
-                <th class="py-3.5 px-3 text-center text-emerald-400" title="Vittorie">V</th>
-                <th class="py-3.5 px-3 text-center text-rose-400" title="Sconfitte">S</th>
+                <th class="py-3.5 px-3 text-center text-emerald-400" title="Vittorie Totali">V</th>
+                <th class="py-3.5 px-3 text-center text-rose-400" title="Sconfitte Totali">S</th>
+                <th class="py-3.5 px-3 text-center text-amber-300" title="Vittorie e Sconfitte in Overtime">OT (V/S)</th>
                 <th class="py-3.5 px-4 w-44" title="Percentuale Vittorie">Win Rate</th>
                 <th class="py-3.5 px-3 text-center" title="Gol Fatti">GF</th>
                 <th class="py-3.5 px-3 text-center" title="Gol Subiti">GS</th>
@@ -237,6 +238,7 @@
           <span><strong class="text-slate-300">PG:</strong> Partite Giocate</span>
           <span><strong class="text-slate-300">V:</strong> Vittorie</span>
           <span><strong class="text-slate-300">S:</strong> Sconfitte</span>
+          <span><strong class="text-slate-300">OT (V/S):</strong> Vittorie / Sconfitte in Overtime</span>
           <span><strong class="text-slate-300">GF:</strong> Gol Fatti</span>
           <span><strong class="text-slate-300">GS:</strong> Gol Subiti</span>
           <span><strong class="text-slate-300">DR:</strong> Differenza Reti</span>
@@ -421,6 +423,20 @@
           </div>
         </div>
 
+        <!-- Overtime Toggle -->
+        <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 transition-colors cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+              <i class="ph-bold ph-timer text-lg"></i>
+            </span>
+            <div>
+              <span class="block text-sm font-semibold text-white">Finita in Overtime (OT)</span>
+              <span class="block text-[11px] text-slate-400">Vincente: <strong class="text-emerald-400">2 PT</strong> &bull; Perdente: <strong class="text-amber-300">1 PT</strong></span>
+            </div>
+          </div>
+          <input id="match-overtime-input" type="checkbox" class="w-5 h-5 rounded accent-amber-400 cursor-pointer" />
+        </label>
+
         <!-- Teams & Scores -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Blue Team Box -->
@@ -454,6 +470,24 @@
             <p class="text-[11px] text-slate-400">Seleziona i giocatori della Squadra Arancione:</p>
             <div id="match-orange-players" class="flex flex-wrap gap-2"></div>
           </div>
+        </div>
+
+        <!-- Individual Player Goals Breakdown -->
+        <div id="match-player-goals-box" class="hidden rounded-2xl bg-slate-900/75 border border-slate-800 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-display text-sm font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
+              <i class="ph-bold ph-soccer-ball text-rl-blue"></i>
+              Gol per Giocatore (Auto / Manuale)
+            </span>
+            <button type="button" onclick="autoDistributePlayerGoals()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rl-blue/15 hover:bg-rl-blue/25 border border-rl-blue/40 text-rl-blue text-xs font-semibold transition-colors cursor-pointer">
+              <i class="ph-bold ph-sparkle"></i>
+              Distribuisci Auto
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Di default i gol di squadra vengono divisi automaticamente (eventuali gol extra a chi ha <strong class="text-slate-200">meno punti in classifica</strong>), ma puoi modificare ogni numero a mano.
+          </p>
+          <div id="match-player-goals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
         </div>
 
         <!-- Optional Notes -->
@@ -616,6 +650,7 @@
     let selectedPlayerColor = AVATAR_COLORS[0];
     let tempBlueTeam = new Set();
     let tempOrangeTeam = new Set();
+    let tempPlayerGoals = {};
     let confirmCallback = null;
     let statsModalPlayerId = null;
     let statsChartMetric = 'points';
@@ -731,6 +766,8 @@
           pg: 0,
           v: 0,
           s: 0,
+          vot: 0,
+          sot: 0,
           gf: 0,
           gs: 0,
           dr: 0,
@@ -742,34 +779,50 @@
       appState.matches.forEach(m => {
         const blueScore = Number(m.blueScore) || 0;
         const orangeScore = Number(m.orangeScore) || 0;
+        const isOvertime = Boolean(m.overtime);
         const blueWon = blueScore > orangeScore;
         const orangeWon = orangeScore > blueScore;
+        const winPts = isOvertime ? 2 : 3;
+        const lossPts = isOvertime ? 1 : 0;
+        const hasIndividualGoals = m.playerGoals && typeof m.playerGoals === 'object';
 
         (m.blueTeam || []).forEach(pid => {
           const st = statsMap[pid];
           if (!st) return;
+          const playerGoals = hasIndividualGoals && typeof m.playerGoals[pid] === 'number'
+            ? Math.max(0, Number(m.playerGoals[pid]) || 0)
+            : blueScore;
           st.pg += 1;
-          st.gf += blueScore;
+          st.gf += playerGoals;
           st.gs += orangeScore;
           if (blueWon) {
             st.v += 1;
-            st.pt += 3;
+            if (isOvertime) st.vot += 1;
+            st.pt += winPts;
           } else if (orangeWon) {
             st.s += 1;
+            if (isOvertime) st.sot += 1;
+            st.pt += lossPts;
           }
         });
 
         (m.orangeTeam || []).forEach(pid => {
           const st = statsMap[pid];
           if (!st) return;
+          const playerGoals = hasIndividualGoals && typeof m.playerGoals[pid] === 'number'
+            ? Math.max(0, Number(m.playerGoals[pid]) || 0)
+            : orangeScore;
           st.pg += 1;
-          st.gf += orangeScore;
+          st.gf += playerGoals;
           st.gs += blueScore;
           if (orangeWon) {
             st.v += 1;
-            st.pt += 3;
+            if (isOvertime) st.vot += 1;
+            st.pt += winPts;
           } else if (blueWon) {
             st.s += 1;
+            if (isOvertime) st.sot += 1;
+            st.pt += lossPts;
           }
         });
       });
@@ -882,7 +935,7 @@
               <div class="min-w-0">
                 <span class="text-[10px] font-bold tracking-widest uppercase ${b.color}">${b.label}</span>
                 <h3 class="font-display text-2xl font-bold text-white truncate leading-tight">${escapeHTML(p.name)}</h3>
-                <p class="text-xs text-slate-400 mt-0.5">${p.v}V &bull; ${p.s}S &bull; DR ${p.dr > 0 ? '+' + p.dr : p.dr}</p>
+                <p class="text-xs text-slate-400 mt-0.5">${p.v}V &bull; ${p.s}S${(p.vot > 0 || p.sot > 0) ? ` &bull; <span class="text-amber-300">OT ${p.vot}V/${p.sot}S</span>` : ''} &bull; DR ${p.dr > 0 ? '+' + p.dr : p.dr}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -900,7 +953,7 @@
       if (standings.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="10" class="py-12 text-center text-slate-400">
+            <td colspan="11" class="py-12 text-center text-slate-400">
               <i class="ph ph-users text-4xl mb-2 block text-slate-600"></i>
               Nessun giocatore presente. Clicca su <strong class="text-rl-blue">"Aggiungi Giocatore"</strong> per iniziare!
             </td>
@@ -940,6 +993,11 @@
             <td class="py-3.5 px-3 text-center font-medium text-slate-300">${p.pg}</td>
             <td class="py-3.5 px-3 text-center font-semibold text-emerald-400">${p.v}</td>
             <td class="py-3.5 px-3 text-center font-semibold text-rose-400">${p.s}</td>
+            <td class="py-3.5 px-3 text-center text-xs font-semibold">
+              ${(p.vot > 0 || p.sot > 0)
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300" title="Vittorie OT / Sconfitte OT"><span class="text-emerald-300">${p.vot}V</span>/<span class="text-rose-300">${p.sot}S</span></span>`
+                : `<span class="text-slate-600">0/0</span>`}
+            </td>
             <td class="py-3.5 px-4">
               <div class="flex items-center gap-2.5">
                 <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -1022,6 +1080,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800/80">
               <div class="flex items-center gap-2.5">
                 <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-rl-blue font-display font-bold text-xs tracking-wider uppercase border border-slate-700">${escapeHTML(m.mode)}</span>
+                ${m.overtime ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-display font-bold text-xs tracking-wider uppercase border border-amber-500/35">OT</span>' : ''}
                 <span class="text-xs text-slate-400 flex items-center gap-1">
                   <i class="ph ph-calendar-blank"></i>
                   ${formatDateIT(m.date)}
@@ -1211,12 +1270,16 @@
       let running = 0;
       playerMatches.forEach((m, idx) => {
         const isBlue = (m.blueTeam || []).includes(statsModalPlayerId);
-        const myScore = Number(isBlue ? m.blueScore : m.orangeScore) || 0;
+        const myTeamScore = Number(isBlue ? m.blueScore : m.orangeScore) || 0;
         const oppScore = Number(isBlue ? m.orangeScore : m.blueScore) || 0;
+        const hasIndividualGoals = m.playerGoals && typeof m.playerGoals === 'object' && typeof m.playerGoals[statsModalPlayerId] === 'number';
+        const myGoals = hasIndividualGoals ? Math.max(0, Number(m.playerGoals[statsModalPlayerId]) || 0) : myTeamScore;
         if (statsChartMetric === 'points') {
-          if (myScore > oppScore) running += 3;
+          const isOT = Boolean(m.overtime);
+          if (myTeamScore > oppScore) running += isOT ? 2 : 3;
+          else if (oppScore > myTeamScore && isOT) running += 1;
         } else {
-          running += myScore;
+          running += myGoals;
         }
         points.push({ label: formatDateIT(m.date).slice(0, 5), value: running, matchNum: idx + 1 });
       });
@@ -1399,12 +1462,14 @@
       const dateInput = document.getElementById('match-date-input');
       const blueScoreInput = document.getElementById('match-blue-score');
       const orangeScoreInput = document.getElementById('match-orange-score');
+      const overtimeInput = document.getElementById('match-overtime-input');
       const notesInput = document.getElementById('match-notes-input');
       const errBox = document.getElementById('match-error-msg');
       errBox.classList.add('hidden');
 
       tempBlueTeam.clear();
       tempOrangeTeam.clear();
+      tempPlayerGoals = {};
 
       if (matchId) {
         const match = appState.matches.find(m => m.id === matchId);
@@ -1415,9 +1480,13 @@
         dateInput.value = match.date || new Date().toISOString().slice(0, 10);
         blueScoreInput.value = match.blueScore;
         orangeScoreInput.value = match.orangeScore;
+        if (overtimeInput) overtimeInput.checked = Boolean(match.overtime);
         notesInput.value = match.notes || '';
         (match.blueTeam || []).forEach(pid => tempBlueTeam.add(pid));
         (match.orangeTeam || []).forEach(pid => tempOrangeTeam.add(pid));
+        if (match.playerGoals && typeof match.playerGoals === 'object') {
+          tempPlayerGoals = { ...match.playerGoals };
+        }
       } else {
         title.innerHTML = '<i class="ph-bold ph-game-controller text-rl-orange"></i> Registra Nuova Partita';
         idInput.value = '';
@@ -1425,15 +1494,157 @@
         dateInput.value = new Date().toISOString().slice(0, 10);
         blueScoreInput.value = 0;
         orangeScoreInput.value = 0;
+        if (overtimeInput) overtimeInput.checked = false;
         notesInput.value = '';
       }
 
       renderMatchTeamSelectors();
+      renderMatchPlayerGoalsInputs();
       modal.classList.remove('hidden');
     }
 
     function closeMatchModal() {
       document.getElementById('match-modal').classList.add('hidden');
+    }
+
+    // Restituisce i giocatori di una squadra ordinati da chi ha MENO punti in classifica
+    function sortTeamByLowestPoints(playerIds) {
+      const standings = calculateStandings();
+      const rankPosMap = {};
+      standings.forEach((st, index) => {
+        rankPosMap[st.id] = index;
+      });
+      const fallbackRank = standings.length + 1;
+
+      return [...playerIds].sort((a, b) => {
+        const idxA = rankPosMap[a] !== undefined ? rankPosMap[a] : fallbackRank;
+        const idxB = rankPosMap[b] !== undefined ? rankPosMap[b] : fallbackRank;
+        // Indice più alto in classifica = meno punti = va prima
+        if (idxB !== idxA) return idxB - idxA;
+        const nameA = appState.players.find(p => p.id === a)?.name || '';
+        const nameB = appState.players.find(p => p.id === b)?.name || '';
+        return nameA.localeCompare(nameB, 'it');
+      });
+    }
+
+    // Calcola i gol individuali dividendo i gol di squadra e assegnando i resti a chi ha meno punti
+    function computeDistributedTeamGoals(teamSet, totalGoals) {
+      const ids = Array.from(teamSet);
+      const goalsMap = {};
+      if (ids.length === 0) return goalsMap;
+
+      const safeTotal = Math.max(0, parseInt(totalGoals, 10) || 0);
+      const baseGoals = Math.floor(safeTotal / ids.length);
+      const remainder = safeTotal % ids.length;
+
+      ids.forEach(pid => {
+        goalsMap[pid] = baseGoals;
+      });
+
+      const orderedByLowestPoints = sortTeamByLowestPoints(ids);
+      for (let i = 0; i < remainder; i++) {
+        const targetId = orderedByLowestPoints[i % orderedByLowestPoints.length];
+        goalsMap[targetId] += 1;
+      }
+
+      return goalsMap;
+    }
+
+    function computeMatchPlayerGoals(blueSet, orangeSet, blueScore, orangeScore) {
+      return {
+        ...computeDistributedTeamGoals(blueSet, blueScore),
+        ...computeDistributedTeamGoals(orangeSet, orangeScore)
+      };
+    }
+
+    // Sincronizza tempPlayerGoals quando cambiano i gol di squadra o la formazione, preservando le modifiche manuali
+    function syncTeamGoalsFromScore(teamSet, totalGoals, previousTeamSet) {
+      const ids = Array.from(teamSet);
+      if (ids.length === 0) return;
+
+      const safeTotal = Math.max(0, parseInt(totalGoals, 10) || 0);
+      const currentSum = ids.reduce((acc, pid) => acc + Math.max(0, parseInt(tempPlayerGoals[pid], 10) || 0), 0);
+      const hadAllDefined = ids.every(pid => typeof tempPlayerGoals[pid] === 'number');
+      const teamChanged = !previousTeamSet || ids.length !== previousTeamSet.size || ids.some(pid => !previousTeamSet.has(pid));
+
+      if (!hadAllDefined || teamChanged || currentSum !== safeTotal) {
+        const autoMap = computeDistributedTeamGoals(teamSet, safeTotal);
+        ids.forEach(pid => {
+          tempPlayerGoals[pid] = autoMap[pid] || 0;
+        });
+      }
+    }
+
+    function renderMatchPlayerGoalsInputs() {
+      const box = document.getElementById('match-player-goals-box');
+      const list = document.getElementById('match-player-goals-list');
+      if (!box || !list) return;
+
+      const blueScore = Math.max(0, parseInt(document.getElementById('match-blue-score')?.value, 10) || 0);
+      const orangeScore = Math.max(0, parseInt(document.getElementById('match-orange-score')?.value, 10) || 0);
+      syncTeamGoalsFromScore(tempBlueTeam, blueScore, null);
+      syncTeamGoalsFromScore(tempOrangeTeam, orangeScore, null);
+
+      const playerMap = {};
+      appState.players.forEach(p => { playerMap[p.id] = p; });
+
+      const selectedEntries = [
+        ...Array.from(tempBlueTeam).map(pid => ({ pid, team: 'blue' })),
+        ...Array.from(tempOrangeTeam).map(pid => ({ pid, team: 'orange' }))
+      ].filter(item => Boolean(playerMap[item.pid]));
+
+      if (selectedEntries.length === 0) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      list.innerHTML = selectedEntries.map(({ pid, team }) => {
+        const p = playerMap[pid];
+        const g = Math.max(0, parseInt(tempPlayerGoals[pid], 10) || 0);
+        const badgeClass = team === 'blue'
+          ? 'text-rl-blue border-rl-blue/30 bg-rl-blue/10'
+          : 'text-rl-orange border-rl-orange/30 bg-rl-orange/10';
+
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${p.color}"></span>
+              <span class="text-xs font-semibold text-white truncate">${escapeHTML(p.name)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${badgeClass} shrink-0">${team === 'blue' ? 'Blu' : 'Aranc.'}</span>
+            </div>
+            <input
+              type="number"
+              min="0"
+              max="99"
+              value="${g}"
+              onchange="setPlayerGoalValue('${pid}', this.value)"
+              oninput="setPlayerGoalValue('${pid}', this.value)"
+              aria-label="Gol di ${escapeHTML(p.name)}"
+              class="w-16 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-center font-display text-base font-bold text-emerald-400 focus:outline-none focus:border-emerald-400 shrink-0"
+            />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setPlayerGoalValue(playerId, rawVal) {
+      const parsed = Math.max(0, parseInt(rawVal, 10) || 0);
+      tempPlayerGoals[playerId] = parsed;
+    }
+
+    function autoDistributePlayerGoals() {
+      const blueScore = Math.max(0, parseInt(document.getElementById('match-blue-score').value, 10) || 0);
+      const orangeScore = Math.max(0, parseInt(document.getElementById('match-orange-score').value, 10) || 0);
+      const distributed = computeMatchPlayerGoals(tempBlueTeam, tempOrangeTeam, blueScore, orangeScore);
+
+      [...Array.from(tempBlueTeam), ...Array.from(tempOrangeTeam)].forEach(pid => {
+        tempPlayerGoals[pid] = distributed[pid] || 0;
+      });
+
+      renderMatchPlayerGoalsInputs();
+      showToast('Gol distribuiti automaticamente (resti a chi ha meno punti).');
     }
 
     function renderMatchTeamSelectors() {
@@ -1476,9 +1687,13 @@
     }
 
     function toggleTeamPlayer(team, playerId) {
+      const prevBlue = new Set(tempBlueTeam);
+      const prevOrange = new Set(tempOrangeTeam);
+
       if (team === 'blue') {
         if (tempBlueTeam.has(playerId)) {
           tempBlueTeam.delete(playerId);
+          delete tempPlayerGoals[playerId];
         } else {
           tempOrangeTeam.delete(playerId);
           tempBlueTeam.add(playerId);
@@ -1486,12 +1701,20 @@
       } else {
         if (tempOrangeTeam.has(playerId)) {
           tempOrangeTeam.delete(playerId);
+          delete tempPlayerGoals[playerId];
         } else {
           tempBlueTeam.delete(playerId);
           tempOrangeTeam.add(playerId);
         }
       }
+
+      const blueScore = Math.max(0, parseInt(document.getElementById('match-blue-score')?.value, 10) || 0);
+      const orangeScore = Math.max(0, parseInt(document.getElementById('match-orange-score')?.value, 10) || 0);
+      syncTeamGoalsFromScore(tempBlueTeam, blueScore, prevBlue);
+      syncTeamGoalsFromScore(tempOrangeTeam, orangeScore, prevOrange);
+
       renderMatchTeamSelectors();
+      renderMatchPlayerGoalsInputs();
       document.getElementById('match-error-msg').classList.add('hidden');
     }
 
@@ -1515,13 +1738,24 @@
         return;
       }
 
+      const fallbackGoals = computeMatchPlayerGoals(tempBlueTeam, tempOrangeTeam, blueScore, orangeScore);
+      const playerGoalsPayload = {};
+      [...Array.from(tempBlueTeam), ...Array.from(tempOrangeTeam)].forEach(pid => {
+        const manualVal = tempPlayerGoals[pid];
+        playerGoalsPayload[pid] = typeof manualVal === 'number' && !Number.isNaN(manualVal)
+          ? Math.max(0, parseInt(manualVal, 10) || 0)
+          : (fallbackGoals[pid] || 0);
+      });
+
       const id = document.getElementById('match-id-input').value;
       const payload = {
         id: id || ('m_' + Date.now()),
         mode: document.getElementById('match-mode-input').value,
         date: document.getElementById('match-date-input').value,
+        overtime: Boolean(document.getElementById('match-overtime-input')?.checked),
         blueTeam: Array.from(tempBlueTeam),
         orangeTeam: Array.from(tempOrangeTeam),
+        playerGoals: playerGoalsPayload,
         blueScore,
         orangeScore,
         notes: document.getElementById('match-notes-input').value.trim()
@@ -1652,6 +1886,22 @@
 
     // Inizializzazione all'avvio
     window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('match-blue-score')?.addEventListener('input', () => {
+        const blueScore = Math.max(0, parseInt(document.getElementById('match-blue-score')?.value, 10) || 0);
+        const autoBlue = computeDistributedTeamGoals(tempBlueTeam, blueScore);
+        Array.from(tempBlueTeam).forEach(pid => {
+          tempPlayerGoals[pid] = autoBlue[pid] || 0;
+        });
+        renderMatchPlayerGoalsInputs();
+      });
+      document.getElementById('match-orange-score')?.addEventListener('input', () => {
+        const orangeScore = Math.max(0, parseInt(document.getElementById('match-orange-score')?.value, 10) || 0);
+        const autoOrange = computeDistributedTeamGoals(tempOrangeTeam, orangeScore);
+        Array.from(tempOrangeTeam).forEach(pid => {
+          tempPlayerGoals[pid] = autoOrange[pid] || 0;
+        });
+        renderMatchPlayerGoalsInputs();
+      });
       renderAll();
       initFirebaseSync();
     });
@@ -1661,6 +1911,8 @@
     window.closeMatchModal = closeMatchModal;
     window.saveMatch = saveMatch;
     window.toggleTeamPlayer = toggleTeamPlayer;
+    window.setPlayerGoalValue = setPlayerGoalValue;
+    window.autoDistributePlayerGoals = autoDistributePlayerGoals;
     window.requestDeleteMatch = requestDeleteMatch;
     window.openPlayerModal = openPlayerModal;
     window.closePlayerModal = closePlayerModal;

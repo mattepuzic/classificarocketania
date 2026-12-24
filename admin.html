@@ -345,17 +345,49 @@
     }
 
     function approveMatch(id) {
-      const m = appState.matches.find(item => item.id === id);
-      if (!m) return;
+      const idx = appState.matches.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      const m = appState.matches[idx];
+
+      if (m.status === 'pending_edit' && m.proposedMatch) {
+        appState.matches[idx] = {
+          ...m.proposedMatch,
+          id: m.id,
+          status: 'approved'
+        };
+        saveData();
+        renderDashboard();
+        showToast('Modifica approvata e applicata alla partita!');
+        return;
+      }
+
       m.status = 'approved';
+      delete m.hasPendingEdit;
+      delete m.approvedSnapshot;
+      delete m.proposedMatch;
       saveData();
       renderDashboard();
-      showToast('Partita approvata! Ora appare nella classifica di index.html.');
+      showToast('Partita approvata! Ora appare come approvata anche in index.html.');
     }
 
     function deleteMatch(id) {
       const idx = appState.matches.findIndex(item => item.id === id);
       if (idx === -1) return;
+      const m = appState.matches[idx];
+
+      // Se è una richiesta di modifica su una partita già approvata, rifiuta la modifica e ripristina la versione approvata
+      if (m.status === 'pending_edit' && m.approvedSnapshot) {
+        appState.matches[idx] = {
+          ...m.approvedSnapshot,
+          id: m.id,
+          status: 'approved'
+        };
+        saveData();
+        renderDashboard();
+        showToast('Richiesta di modifica rifiutata: mantenuta la partita originale.', 'info');
+        return;
+      }
+
       appState.matches.splice(idx, 1);
       saveData();
       renderDashboard();
@@ -363,8 +395,9 @@
     }
 
     function openEditModal(id) {
-      const m = appState.matches.find(item => item.id === id);
-      if (!m) return;
+      const raw = appState.matches.find(item => item.id === id);
+      if (!raw) return;
+      const m = raw.proposedMatch ? { ...raw.proposedMatch, id: raw.id } : raw;
       document.getElementById('edit-id').value = m.id;
       document.getElementById('edit-date').value = m.date || '';
       document.getElementById('edit-mode').value = m.mode || '2v2';
@@ -399,14 +432,29 @@
         return;
       }
 
-      const m = appState.matches.find(item => item.id === id);
-      if (!m) return;
-      m.date = document.getElementById('edit-date').value;
-      m.mode = document.getElementById('edit-mode').value;
-      m.blueScore = blueScore;
-      m.orangeScore = orangeScore;
-      m.overtime = overtime;
-      m.notes = document.getElementById('edit-notes').value.trim();
+      const idx = appState.matches.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      const m = appState.matches[idx];
+
+      const updatedFields = {
+        date: document.getElementById('edit-date').value,
+        mode: document.getElementById('edit-mode').value,
+        blueScore,
+        orangeScore,
+        overtime,
+        notes: document.getElementById('edit-notes').value.trim()
+      };
+
+      if (m.status === 'pending_edit' && m.proposedMatch) {
+        m.proposedMatch = { ...m.proposedMatch, ...updatedFields };
+      } else {
+        m.date = updatedFields.date;
+        m.mode = updatedFields.mode;
+        m.blueScore = updatedFields.blueScore;
+        m.orangeScore = updatedFields.orangeScore;
+        m.overtime = updatedFields.overtime;
+        m.notes = updatedFields.notes;
+      }
 
       saveData();
       closeEditModal();
@@ -415,8 +463,8 @@
     }
 
     function renderDashboard() {
-      const pending = appState.matches.filter(m => m.status === 'pending');
-      const approved = appState.matches.filter(m => m.status !== 'pending');
+      const pending = appState.matches.filter(m => m.status === 'pending' || m.status === 'pending_edit' || m.hasPendingEdit);
+      const approved = appState.matches.filter(m => m.status !== 'pending' && m.status !== 'pending_edit' && !m.hasPendingEdit);
 
       document.getElementById('kpi-pending').textContent = pending.length;
       document.getElementById('kpi-approved').textContent = approved.length;
@@ -432,37 +480,47 @@
 
       const pendingList = document.getElementById('pending-list');
       if (pending.length === 0) {
-        pendingList.innerHTML = `<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-6 text-center text-sm text-slate-400">Nessuna partita in attesa di approvazione.</div>`;
+        pendingList.innerHTML = `<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-6 text-center text-sm text-slate-400">Nessuna partita o modifica in attesa di approvazione.</div>`;
       } else {
-        pendingList.innerHTML = pending.map(m => `
-          <div class="rounded-xl bg-slate-900/90 border border-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold uppercase text-slate-200">${escapeHTML(m.mode || '2v2')}</span>
-                <span class="text-xs text-slate-400">${formatDateIT(m.date)}</span>
-                ${m.overtime ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">OT</span>' : ''}
+        pendingList.innerHTML = pending.map(raw => {
+          const isEditRequest = raw.status === 'pending_edit' || Boolean(raw.hasPendingEdit);
+          const m = isEditRequest && raw.proposedMatch ? { ...raw.proposedMatch, id: raw.id } : raw;
+          const orig = isEditRequest && raw.approvedSnapshot ? raw.approvedSnapshot : null;
+
+          return `
+            <div class="rounded-xl bg-slate-900/90 border border-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                  <span class="px-2 py-0.5 rounded ${isEditRequest ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-200'} text-[10px] font-bold uppercase">
+                    ${isEditRequest ? 'Richiesta Modifica' : escapeHTML(m.mode || '2v2')}
+                  </span>
+                  ${isEditRequest ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold uppercase text-slate-300">${escapeHTML(m.mode || '2v2')}</span>` : ''}
+                  <span class="text-xs text-slate-400">${formatDateIT(m.date)}</span>
+                  ${m.overtime ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">OT</span>' : ''}
+                </div>
+                <div class="text-sm flex flex-wrap items-center gap-2">
+                  <span class="text-rl-blue font-semibold">${escapeHTML(names(m.blueTeam))}</span>
+                  <span class="font-display font-extrabold text-lg text-white">${Number(m.blueScore) || 0} - ${Number(m.orangeScore) || 0}</span>
+                  <span class="text-rl-orange font-semibold">${escapeHTML(names(m.orangeTeam))}</span>
+                </div>
+                ${orig ? `<p class="text-[11px] text-slate-400">Originale approvata: <strong class="text-slate-200">${Number(orig.blueScore) || 0} - ${Number(orig.orangeScore) || 0}</strong> (${formatDateIT(orig.date)})</p>` : ''}
+                ${m.notes ? `<p class="text-xs text-slate-400 italic">"${escapeHTML(m.notes)}"</p>` : ''}
               </div>
-              <div class="text-sm flex flex-wrap items-center gap-2">
-                <span class="text-rl-blue font-semibold">${escapeHTML(names(m.blueTeam))}</span>
-                <span class="font-display font-extrabold text-lg text-white">${Number(m.blueScore) || 0} - ${Number(m.orangeScore) || 0}</span>
-                <span class="text-rl-orange font-semibold">${escapeHTML(names(m.orangeTeam))}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="approveMatch('${raw.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors cursor-pointer">
+                  <i class="ph-bold ph-check"></i> Accetta
+                </button>
+                <button onclick="openEditModal('${raw.id}')" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-slate-800 hover:bg-rl-blue/20 text-slate-300 hover:text-rl-blue text-xs font-semibold transition-colors cursor-pointer">
+                  <i class="ph-bold ph-pencil-simple"></i> Modifica
+                </button>
+                <button onclick="deleteMatch('${raw.id}')" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold transition-colors cursor-pointer">
+                  <i class="ph-bold ph-trash"></i> ${isEditRequest ? 'Rifiuta' : 'Elimina'}
+                </button>
               </div>
-              ${m.notes ? `<p class="text-xs text-slate-400 italic">"${escapeHTML(m.notes)}"</p>` : ''}
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="approveMatch('${m.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors cursor-pointer">
-                <i class="ph-bold ph-check"></i> Accetta
-              </button>
-              <button onclick="openEditModal('${m.id}')" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-slate-800 hover:bg-rl-blue/20 text-slate-300 hover:text-rl-blue text-xs font-semibold transition-colors cursor-pointer">
-                <i class="ph-bold ph-pencil-simple"></i> Modifica
-              </button>
-              <button onclick="deleteMatch('${m.id}')" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold transition-colors cursor-pointer">
-                <i class="ph-bold ph-trash"></i> Elimina
-              </button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       const approvedList = document.getElementById('approved-list');

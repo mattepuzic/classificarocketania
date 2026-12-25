@@ -194,7 +194,7 @@
 
       <form onsubmit="saveEditedMatch(event)" class="space-y-4">
         <input type="hidden" id="edit-id" />
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Data</label>
             <input id="edit-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-rl-blue" />
@@ -207,6 +207,15 @@
               <option value="3v3">3v3</option>
               <option value="3v2">3v2</option>
               <option value="2v1">2v1</option>
+              <option value="Libera">Libera</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Durata</label>
+            <select id="edit-duration" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-rl-blue">
+              <option value="5 min">5 min</option>
+              <option value="10 min">10 min</option>
+              <option value="20 min">20 min</option>
             </select>
           </div>
         </div>
@@ -401,6 +410,7 @@
       document.getElementById('edit-id').value = m.id;
       document.getElementById('edit-date').value = m.date || '';
       document.getElementById('edit-mode').value = m.mode || '2v2';
+      document.getElementById('edit-duration').value = m.duration || '5 min';
       document.getElementById('edit-blue-score').value = Number(m.blueScore) || 0;
       document.getElementById('edit-orange-score').value = Number(m.orangeScore) || 0;
       document.getElementById('edit-overtime').checked = Boolean(m.overtime);
@@ -439,6 +449,7 @@
       const updatedFields = {
         date: document.getElementById('edit-date').value,
         mode: document.getElementById('edit-mode').value,
+        duration: document.getElementById('edit-duration').value,
         blueScore,
         orangeScore,
         overtime,
@@ -482,7 +493,14 @@
       if (pending.length === 0) {
         pendingList.innerHTML = `<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-6 text-center text-sm text-slate-400">Nessuna partita o modifica in attesa di approvazione.</div>`;
       } else {
-        pendingList.innerHTML = pending.map(raw => {
+        const sortedPending = [...pending].sort((a, b) => {
+          const ma = (a.status === 'pending_edit' && a.proposedMatch) ? a.proposedMatch : a;
+          const mb = (b.status === 'pending_edit' && b.proposedMatch) ? b.proposedMatch : b;
+          const dateCmp = (mb.date || '').localeCompare(ma.date || '');
+          if (dateCmp !== 0) return dateCmp;
+          return (b.id || '').localeCompare(a.id || '');
+        });
+        pendingList.innerHTML = sortedPending.map(raw => {
           const isEditRequest = raw.status === 'pending_edit' || Boolean(raw.hasPendingEdit);
           const m = isEditRequest && raw.proposedMatch ? { ...raw.proposedMatch, id: raw.id } : raw;
           const orig = isEditRequest && raw.approvedSnapshot ? raw.approvedSnapshot : null;
@@ -496,6 +514,7 @@
                     ${isEditRequest ? 'Richiesta Modifica' : escapeHTML(m.mode || '2v2')}
                   </span>
                   ${isEditRequest ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold uppercase text-slate-300">${escapeHTML(m.mode || '2v2')}</span>` : ''}
+                  <span class="px-2 py-0.5 rounded bg-rl-blue/15 border border-rl-blue/30 text-rl-blue text-[10px] font-bold">${escapeHTML(m.duration || '5 min')}</span>
                   <span class="text-xs text-slate-400">${formatDateIT(m.date)}</span>
                   ${m.overtime ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">OT</span>' : ''}
                 </div>
@@ -528,11 +547,16 @@
         approvedList.innerHTML = `<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-6 text-center text-sm text-slate-400">Nessuna partita approvata presente.</div>`;
       } else {
         approvedList.innerHTML = [...approved]
-          .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+          .sort((a, b) => {
+            const dateCmp = (b.date || '').localeCompare(a.date || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.id || '').localeCompare(a.id || '');
+          })
           .map(m => `
             <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm min-w-0">
                 <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold uppercase text-slate-300">${escapeHTML(m.mode || '2v2')}</span>
+                <span class="px-2 py-0.5 rounded bg-rl-blue/15 border border-rl-blue/30 text-rl-blue text-[10px] font-bold">${escapeHTML(m.duration || '5 min')}</span>
                 <span class="text-slate-400">${formatDateIT(m.date)}</span>
                 ${m.overtime ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">OT</span>' : ''}
                 <span class="text-rl-blue font-semibold">${escapeHTML(names(m.blueTeam))}</span>

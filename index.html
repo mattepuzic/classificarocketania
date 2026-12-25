@@ -1268,14 +1268,43 @@
     }
 
     function toggleTeamPlayer(team, pid) {
+      const mode = document.getElementById('match-mode-input')?.value || '2v2';
+      const maxPerTeam = mode === '1v1' ? 1 : mode === '2v2' ? 2 : mode === '3v3' ? 3 : Infinity;
+      const errBox = document.getElementById('match-error-msg');
+      const errSpan = errBox?.querySelector('span');
       const prevB = new Set(tempBlueTeam);
       const prevO = new Set(tempOrangeTeam);
+
       if (team === 'blue') {
-        if (tempBlueTeam.has(pid)) { tempBlueTeam.delete(pid); delete tempPlayerGoals[pid]; }
-        else { tempOrangeTeam.delete(pid); tempBlueTeam.add(pid); }
+        if (tempBlueTeam.has(pid)) {
+          tempBlueTeam.delete(pid);
+          delete tempPlayerGoals[pid];
+        } else {
+          if (tempBlueTeam.size >= maxPerTeam) {
+            if (errSpan && errBox) {
+              errSpan.textContent = `In modalità ${mode} puoi mettere al massimo ${maxPerTeam} ${maxPerTeam === 1 ? 'giocatore' : 'giocatori'} per squadra.`;
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+          tempOrangeTeam.delete(pid);
+          tempBlueTeam.add(pid);
+        }
       } else {
-        if (tempOrangeTeam.has(pid)) { tempOrangeTeam.delete(pid); delete tempPlayerGoals[pid]; }
-        else { tempBlueTeam.delete(pid); tempOrangeTeam.add(pid); }
+        if (tempOrangeTeam.has(pid)) {
+          tempOrangeTeam.delete(pid);
+          delete tempPlayerGoals[pid];
+        } else {
+          if (tempOrangeTeam.size >= maxPerTeam) {
+            if (errSpan && errBox) {
+              errSpan.textContent = `In modalità ${mode} puoi mettere al massimo ${maxPerTeam} ${maxPerTeam === 1 ? 'giocatore' : 'giocatori'} per squadra.`;
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+          tempBlueTeam.delete(pid);
+          tempOrangeTeam.add(pid);
+        }
       }
       syncTeamGoalsFromScore(tempBlueTeam, document.getElementById('match-blue-score').value, prevB);
       syncTeamGoalsFromScore(tempOrangeTeam, document.getElementById('match-orange-score').value, prevO);
@@ -1291,6 +1320,11 @@
       const showErr = msg => { errSpan.textContent = msg; errBox.classList.remove('hidden'); };
 
       if (!tempBlueTeam.size || !tempOrangeTeam.size) return showErr('Seleziona almeno un giocatore per squadra.');
+      const mode = document.getElementById('match-mode-input').value;
+      const maxPerTeam = mode === '1v1' ? 1 : mode === '2v2' ? 2 : mode === '3v3' ? 3 : Infinity;
+      if (tempBlueTeam.size > maxPerTeam || tempOrangeTeam.size > maxPerTeam) {
+        return showErr(`In modalità ${mode} non puoi mettere più di ${maxPerTeam} ${maxPerTeam === 1 ? 'giocatore' : 'giocatori'} per squadra.`);
+      }
       const blueScore = Math.max(0, parseInt(document.getElementById('match-blue-score').value, 10) || 0);
       const orangeScore = Math.max(0, parseInt(document.getElementById('match-orange-score').value, 10) || 0);
       if (blueScore === orangeScore) return showErr('In Rocket League non ci sono pareggi.');
@@ -1328,6 +1362,40 @@
         const idx = appState.matches.findIndex(m => m.id === existing.id);
         if (wasApproved) {
           const snap = existing.approvedSnapshot ? { ...existing.approvedSnapshot } : { ...existing, status: 'approved' };
+          const arraysEqual = (a, b) => {
+            const sa = [...(a || [])].sort();
+            const sb = [...(b || [])].sort();
+            return sa.length === sb.length && sa.every((v, i) => v === sb[i]);
+          };
+          const goalsEqual = (g1, g2) => {
+            const allIds = new Set([...Object.keys(g1 || {}), ...Object.keys(g2 || {})]);
+            for (const pid of allIds) {
+              if ((Number((g1 || {})[pid]) || 0) !== (Number((g2 || {})[pid]) || 0)) return false;
+            }
+            return true;
+          };
+          const needsApproval =
+            snap.mode !== formData.mode ||
+            Boolean(snap.overtime) !== Boolean(formData.overtime) ||
+            Number(snap.blueScore) !== Number(formData.blueScore) ||
+            Number(snap.orangeScore) !== Number(formData.orangeScore) ||
+            !arraysEqual(snap.blueTeam, formData.blueTeam) ||
+            !arraysEqual(snap.orangeTeam, formData.orangeTeam) ||
+            !goalsEqual(snap.playerGoals, formData.playerGoals);
+
+          if (!needsApproval) {
+            appState.matches[idx] = {
+              ...snap,
+              duration: formData.duration,
+              date: formData.date,
+              notes: formData.notes,
+              status: 'approved'
+            };
+            saveData(); renderAll(); closeMatchModal();
+            showToast('Durata, data o note aggiornate subito!');
+            return;
+          }
+
           appState.matches[idx] = {
             ...snap,
             status: 'pending_edit',

@@ -359,90 +359,117 @@
       </div>
       <form onsubmit="saveMatch(event)" class="p-5 sm:p-6 space-y-5 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="match-id-input" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label for="match-mode-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Modalit&agrave;</label>
-            <select id="match-mode-input" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-rl-blue transition-colors">
+
+        <!-- Step Progress Indicator -->
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+          <button type="button" onclick="goToMatchStep(1)" id="match-step-pill-1" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px]">1</span>
+            <span class="hidden sm:inline">Dettagli</span>
+          </button>
+          <i class="ph-bold ph-caret-right text-slate-600 text-xs shrink-0"></i>
+          <button type="button" onclick="goToMatchStep(2)" id="match-step-pill-2" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px]">2</span>
+            <span class="hidden sm:inline">Punteggio</span>
+          </button>
+          <i class="ph-bold ph-caret-right text-slate-600 text-xs shrink-0"></i>
+          <button type="button" onclick="goToMatchStep(3)" id="match-step-pill-3" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px]">3</span>
+            <span class="hidden sm:inline">Note</span>
+          </button>
+        </div>
+
+        <!-- STEP 1: MODALITÀ -> DURATA -> DATA -->
+        <div id="match-step-1" class="space-y-4">
+          <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+            <label for="match-mode-input" class="block text-xs font-semibold uppercase tracking-wider text-rl-blue">1. Modalit&agrave;</label>
+            <select id="match-mode-input" class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-rl-blue transition-colors">
               <option value="1v1">1v1 (Duel)</option>
               <option value="2v2" selected>2v2 (Doubles)</option>
               <option value="3v3">3v3 (Standard)</option>
               <option value="Libera">Libera / Custom</option>
             </select>
           </div>
-          <div>
-            <label for="match-duration-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Durata</label>
-            <select id="match-duration-input" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-rl-blue transition-colors">
+          <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+            <label for="match-duration-input" class="block text-xs font-semibold uppercase tracking-wider text-rl-blue">2. Tempo / Durata</label>
+            <select id="match-duration-input" class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-rl-blue transition-colors">
               <option value="5 min" selected>5 min</option>
               <option value="10 min">10 min</option>
               <option value="20 min">20 min</option>
             </select>
           </div>
-          <div>
-            <label for="match-date-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Data</label>
-            <input id="match-date-input" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-rl-blue transition-colors" />
+          <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2">
+            <label for="match-date-input" class="block text-xs font-semibold uppercase tracking-wider text-rl-blue">3. Data</label>
+            <input id="match-date-input" type="date" required class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-rl-blue transition-colors" />
           </div>
         </div>
 
-        <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 transition-colors cursor-pointer">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
-              <i class="ph-bold ph-timer text-lg"></i>
-            </span>
-            <div>
-              <span class="block text-sm font-semibold text-white">Finita in Overtime (OT)</span>
-              <span class="block text-[11px] text-slate-400">Vincente: <strong class="text-emerald-400">2 PT</strong> &bull; Perdente: <strong class="text-amber-300">1 PT</strong> (solo 1 gol di scarto)</span>
-            </div>
-          </div>
-          <input id="match-overtime-input" type="checkbox" class="w-5 h-5 rounded accent-amber-400 cursor-pointer" />
-        </label>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-2xl bg-rl-blue/5 border border-rl-blue/30 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="font-display text-base font-bold uppercase tracking-wider text-rl-blue flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-rl-blue"></span>
-                Squadra Blu
+        <!-- STEP 2: PUNTEGGIO, OT, SQUADRE & GOL INDIVIDUALI -->
+        <div id="match-step-2" class="hidden space-y-5">
+          <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 transition-colors cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                <i class="ph-bold ph-timer text-lg"></i>
               </span>
-              <div class="flex items-center gap-1.5">
-                <label for="match-blue-score" class="text-[11px] uppercase text-slate-400 font-semibold">Gol</label>
-                <input id="match-blue-score" type="number" min="0" max="99" value="0" required class="w-16 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-rl-blue/40 text-center font-display text-xl font-extrabold text-rl-blue focus:outline-none focus:border-rl-blue" />
+              <div>
+                <span class="block text-sm font-semibold text-white">Finita in Overtime (OT)</span>
+                <span class="block text-[11px] text-slate-400">Vincente: <strong class="text-emerald-400">2 PT</strong> &bull; Perdente: <strong class="text-amber-300">1 PT</strong> (solo 1 gol di scarto)</span>
               </div>
             </div>
-            <div id="match-blue-players" class="flex flex-wrap gap-2"></div>
-          </div>
+            <input id="match-overtime-input" type="checkbox" class="w-5 h-5 rounded accent-amber-400 cursor-pointer" />
+          </label>
 
-          <div class="rounded-2xl bg-rl-orange/5 border border-rl-orange/30 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="font-display text-base font-bold uppercase tracking-wider text-rl-orange flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-rl-orange"></span>
-                Squadra Arancione
-              </span>
-              <div class="flex items-center gap-1.5">
-                <label for="match-orange-score" class="text-[11px] uppercase text-slate-400 font-semibold">Gol</label>
-                <input id="match-orange-score" type="number" min="0" max="99" value="0" required class="w-16 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-rl-orange/40 text-center font-display text-xl font-extrabold text-rl-orange focus:outline-none focus:border-rl-orange" />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-rl-blue/5 border border-rl-blue/30 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-base font-bold uppercase tracking-wider text-rl-blue flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rl-blue"></span>
+                  Squadra Blu
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <label for="match-blue-score" class="text-[11px] uppercase text-slate-400 font-semibold">Gol</label>
+                  <input id="match-blue-score" type="number" min="0" max="99" value="0" required class="w-16 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-rl-blue/40 text-center font-display text-xl font-extrabold text-rl-blue focus:outline-none focus:border-rl-blue" />
+                </div>
               </div>
+              <div id="match-blue-players" class="flex flex-wrap gap-2"></div>
             </div>
-            <div id="match-orange-players" class="flex flex-wrap gap-2"></div>
+
+            <div class="rounded-2xl bg-rl-orange/5 border border-rl-orange/30 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-base font-bold uppercase tracking-wider text-rl-orange flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rl-orange"></span>
+                  Squadra Arancione
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <label for="match-orange-score" class="text-[11px] uppercase text-slate-400 font-semibold">Gol</label>
+                  <input id="match-orange-score" type="number" min="0" max="99" value="0" required class="w-16 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-rl-orange/40 text-center font-display text-xl font-extrabold text-rl-orange focus:outline-none focus:border-rl-orange" />
+                </div>
+              </div>
+              <div id="match-orange-players" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div id="match-player-goals-box" class="hidden rounded-2xl bg-slate-900/75 border border-slate-800 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-display text-sm font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
+                <i class="ph-bold ph-soccer-ball text-rl-blue"></i>
+                Gol Individuali (GI)
+              </span>
+              <button type="button" onclick="autoDistributePlayerGoals()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rl-blue/15 hover:bg-rl-blue/25 border border-rl-blue/40 text-rl-blue text-xs font-semibold transition-colors cursor-pointer">
+                <i class="ph-bold ph-sparkle"></i>
+                Distribuisci Auto
+              </button>
+            </div>
+            <div id="match-player-goals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
           </div>
         </div>
 
-        <div id="match-player-goals-box" class="hidden rounded-2xl bg-slate-900/75 border border-slate-800 p-4 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-display text-sm font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
-              <i class="ph-bold ph-soccer-ball text-rl-blue"></i>
-              Gol Individuali (GI)
-            </span>
-            <button type="button" onclick="autoDistributePlayerGoals()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rl-blue/15 hover:bg-rl-blue/25 border border-rl-blue/40 text-rl-blue text-xs font-semibold transition-colors cursor-pointer">
-              <i class="ph-bold ph-sparkle"></i>
-              Distribuisci Auto
-            </button>
+        <!-- STEP 3: NOTE OPZIONALI -->
+        <div id="match-step-3" class="hidden space-y-4">
+          <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2.5">
+            <label for="match-notes-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Note opzionali</label>
+            <textarea id="match-notes-input" rows="3" maxlength="120" placeholder="Es. Gol decisivo all'overtime, rimonta incredibile..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rl-blue transition-colors resize-none"></textarea>
+            <p class="text-[11px] text-slate-400">Le note sono facoltative: puoi lasciarle vuote e salvare subito la partita.</p>
           </div>
-          <div id="match-player-goals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
-        </div>
-
-        <div>
-          <label for="match-notes-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Note opzionali</label>
-          <input id="match-notes-input" type="text" maxlength="120" placeholder="Es. Gol decisivo all'overtime..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rl-blue transition-colors" />
         </div>
 
         <div id="match-error-msg" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-2.5 text-xs font-semibold text-rose-300 flex items-center gap-2">
@@ -450,12 +477,22 @@
           <span></span>
         </div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800/80">
-          <button type="button" onclick="closeMatchModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors cursor-pointer">Annulla</button>
-          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rl-orange to-orange-600 hover:from-orange-500 hover:to-rl-orange text-white text-sm font-bold shadow-neon-orange transition-all cursor-pointer">
-            <i class="ph-bold ph-check-circle"></i>
-            Salva Partita
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-800/80">
+          <button type="button" id="match-btn-prev" onclick="prevMatchStep()" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors cursor-pointer">
+            <i class="ph-bold ph-arrow-left"></i>
+            Indietro
           </button>
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" onclick="closeMatchModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors cursor-pointer">Annulla</button>
+            <button type="button" id="match-btn-next" onclick="nextMatchStep()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-rl-blue hover:bg-rl-blueGlow text-slate-950 text-sm font-bold shadow-neon-blue transition-all cursor-pointer">
+              Avanti
+              <i class="ph-bold ph-arrow-right"></i>
+            </button>
+            <button type="submit" id="match-btn-save" class="hidden inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rl-orange to-orange-600 hover:from-orange-500 hover:to-rl-orange text-white text-sm font-bold shadow-neon-orange transition-all cursor-pointer">
+              <i class="ph-bold ph-check-circle"></i>
+              Salva Partita
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -532,7 +569,7 @@
     let statsModalPlayerId = null;
     let statsChartMetric = 'points';
     let avgExpanded = { points: false, goals: false };
-
+    let matchModalStep = 1;
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1293,7 +1330,73 @@
 
       renderMatchTeamSelectors();
       renderMatchPlayerGoalsInputs();
+      goToMatchStep(1);
       document.getElementById('match-modal').classList.remove('hidden');
+    }
+
+    function goToMatchStep(step) {
+      matchModalStep = Math.max(1, Math.min(3, step));
+      [1, 2, 3].forEach(s => {
+        const panel = document.getElementById(`match-step-${s}`);
+        const pill = document.getElementById(`match-step-pill-${s}`);
+        if (panel) panel.classList.toggle('hidden', s !== matchModalStep);
+        if (pill) {
+          const active = s === matchModalStep;
+          const done = s < matchModalStep;
+          pill.className = `flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            active
+              ? 'bg-rl-blue/20 text-rl-blue border border-rl-blue/50'
+              : done
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                : 'bg-slate-900 text-slate-500 border border-slate-800'
+          }`;
+        }
+      });
+
+      const prevBtn = document.getElementById('match-btn-prev');
+      const nextBtn = document.getElementById('match-btn-next');
+      const saveBtn = document.getElementById('match-btn-save');
+      if (prevBtn) prevBtn.classList.toggle('hidden', matchModalStep === 1);
+      if (nextBtn) nextBtn.classList.toggle('hidden', matchModalStep === 3);
+      if (saveBtn) saveBtn.classList.toggle('hidden', matchModalStep === 1);
+      document.getElementById('match-error-msg').classList.add('hidden');
+    }
+
+    function prevMatchStep() {
+      goToMatchStep(matchModalStep - 1);
+    }
+
+    function nextMatchStep() {
+      const errBox = document.getElementById('match-error-msg');
+      const errSpan = errBox.querySelector('span');
+      const showErr = msg => { errSpan.textContent = msg; errBox.classList.remove('hidden'); };
+
+      if (matchModalStep === 1) {
+        if (!document.getElementById('match-date-input').value) {
+          return showErr('Seleziona una data per continuare.');
+        }
+        goToMatchStep(2);
+        return;
+      }
+
+      if (matchModalStep === 2) {
+        if (!tempBlueTeam.size || !tempOrangeTeam.size) return showErr('Seleziona almeno un giocatore per squadra.');
+        const mode = document.getElementById('match-mode-input').value;
+        const maxPerTeam = mode === '1v1' ? 1 : mode === '2v2' ? 2 : mode === '3v3' ? 3 : Infinity;
+        if (tempBlueTeam.size > maxPerTeam || tempOrangeTeam.size > maxPerTeam) {
+          return showErr(`In modalità ${mode} non puoi mettere più di ${maxPerTeam} ${maxPerTeam === 1 ? 'giocatore' : 'giocatori'} per squadra.`);
+        }
+        const blueScore = Math.max(0, parseInt(document.getElementById('match-blue-score').value, 10) || 0);
+        const orangeScore = Math.max(0, parseInt(document.getElementById('match-orange-score').value, 10) || 0);
+        if (blueScore === orangeScore) return showErr('In Rocket League non ci sono pareggi.');
+        const isOvertime = Boolean(document.getElementById('match-overtime-input').checked);
+        if (isOvertime && Math.abs(blueScore - orangeScore) !== 1) return showErr('In Overtime (OT) ci può essere solo 1 gol di scarto.');
+        const sumB = Array.from(tempBlueTeam).reduce((s, pid) => s + Math.max(0, parseInt(tempPlayerGoals[pid], 10) || 0), 0);
+        const sumO = Array.from(tempOrangeTeam).reduce((s, pid) => s + Math.max(0, parseInt(tempPlayerGoals[pid], 10) || 0), 0);
+        if (sumB !== blueScore) return showErr(`I gol individuali Blu (${sumB}) non tornano con il punteggio squadra (${blueScore}).`);
+        if (sumO !== orangeScore) return showErr(`I gol individuali Arancione (${sumO}) non tornano con il punteggio squadra (${orangeScore}).`);
+        goToMatchStep(3);
+      }
     }
 
     function closeMatchModal() { document.getElementById('match-modal').classList.add('hidden'); }
